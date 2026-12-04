@@ -3,7 +3,7 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Rohan Krishnan | Data Science & Writing</title>
+    <title>Rohan Krishnan</title>
     <meta
       name="description"
       content="Graduate student studying data science at UPenn. Building small, specific tools and writing about what I learn."
@@ -38,126 +38,88 @@
           "@type": "Organization",
           "name": "University of Pennsylvania"
         },
-        "knowsAbout": [
-          "Data Science",
-          "Information Systems",
-          "Machine Learning",
-          "Policy"
-        ]
+        "knowsAbout": ["Data Science", "Information Systems", "Machine Learning", "Policy"]
       }
     </script>
 
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Gabarito:wght@700;800&family=Onest:wght@400;500;600&family=Reddit+Mono:wght@400;500&display=swap"
-      rel="stylesheet"
-    />
-    <link rel="stylesheet" href="base.css" />
-    <link rel="stylesheet" href="styles.css" />
-    <link rel="stylesheet" href="effects.css" />
-    <link rel="stylesheet" href="game.css" />
+    <!-- The only styles: a readable column, spacing, and quiet dates. -->
+    <style>
+      body {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+        font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      dt {
+        font-weight: 600;
+      }
+      dd {
+        margin: 0 0 0.6rem;
+      }
+      .links a,
+      .links code {
+        margin-right: 1rem;
+        white-space: nowrap;
+      }
+      .muted {
+        color: #595959;
+      }
+    </style>
   </head>
   <body>
-    <a class="key skip-link" href="#main">Skip to content</a>
-    <nav class="site-nav" aria-label="Sections">
-      <a href="#now">Now</a>
-      <a href="#projects">My Work</a>
-      <a href="#writing">Writing</a>
-    </nav>
+    <header>
+      <h1>Rohan Krishnan</h1>
+      <p>
+        I'm currently getting a master's in data science at Penn, after undergrad
+        degrees in economics and information systems from the University of
+        Pittsburgh (H2P!). Most of the projects below started as a specific
+        annoyance — a racquet search that only took structured filters, a dataset
+        I couldn't version cleanly — that turned into a longer project.
+      </p>
+      <p>I'm also trying to write more about the things I'm learning.</p>
+      <p class="links">
+        <a id="email-link" href="mailto:">Email</a>
+        <a id="resume-link" href="#" target="_blank" rel="noopener">Résumé</a>
+        <a href="https://linkedin.com/in/rohankrish" target="_blank" rel="noopener">LinkedIn</a>
+        <a href="https://github.com/r0hankrishnan" target="_blank" rel="noopener">GitHub</a>
+        <a href="https://medium.com/@rohan.krishnan" target="_blank" rel="noopener">Medium</a>
+        <a href="https://substack.com/@rohankrishnan" target="_blank" rel="noopener">Substack</a>
+      </p>
+    </header>
 
-    <div class="wrap">
-      <header id="top">
-        <h1>Rohan Krishnan</h1>
-        <p>
-          I'm currently getting a master's in data science at Penn, after
-          undergrad degrees in economics and information systems from the
-          University of Pittsburgh (H2P!). Most of the projects below started as
-          a specific annoyance — a racquet search that only took structured
-          filters, a dataset I couldn't version cleanly — that turned into a
-          longer project.
-        </p>
-        <p>I'm also trying to write more about the things I'm learning.</p>
-        <div class="links">
-          <span class="keys">
-            <a class="key primary" id="email-link" href="mailto:">Email</a>
-            <a class="key" id="resume-link" href="#" target="_blank" rel="noopener"
-              >Résumé </a
-            >
-          </span>
-          <a href="https://linkedin.com/in/rohankrish" target="_blank" rel="noopener"
-            >LinkedIn</a
-          >
-          <a href="https://github.com/r0hankrishnan" target="_blank" rel="noopener"
-            >GitHub</a
-          >
-          <a href="https://medium.com/@rohan.krishnan" target="_blank" rel="noopener"
-            >Medium</a
-          >
-          <a href="https://substack.com/@rohankrishnan" target="_blank" rel="noopener"
-            >Substack</a
-          >
-        </div>
-      </header>
+    <main>
+      <section aria-labelledby="now-title">
+        <h2 id="now-title">Now</h2>
+        <dl id="now-list"></dl>
+      </section>
 
-      <main id="main">
-        <section id="now" aria-labelledby="now-title">
-          <div class="section-head">
-            <h2 id="now-title">Now</h2>
-          </div>
-          <div class="card">
-            <div class="card-head">
-              <p class="label" id="now-location"></p>
-            </div>
-            <dl class="ledger now-list" id="now-list"></dl>
-          </div>
-        </section>
+      <section aria-labelledby="projects-title">
+        <h2 id="projects-title">My Work</h2>
+        <div id="project-list"></div>
+      </section>
 
-        <section id="projects" aria-labelledby="projects-title">
-          <div class="section-head">
-            <h2 id="projects-title">My Work</h2>
-          </div>
-          <div class="cards" id="project-list"></div>
-        </section>
+      <section aria-labelledby="writing-title">
+        <h2 id="writing-title">Writing</h2>
+        <ul id="post-list"></ul>
+      </section>
 
-        <section id="writing" aria-labelledby="writing-title">
-          <div class="section-head">
-            <h2 id="writing-title">Writing</h2>
-            <div
-              class="keys"
-              id="post-filters"
-              role="group"
-              aria-label="Filter posts by source"
-              hidden
-            ></div>
-          </div>
+      <noscript>
+        <p>The Now, My Work and Writing lists need JavaScript to show.</p>
+      </noscript>
+    </main>
 
-          <div class="ledger" id="post-list"></div>
-        </section>
-      </main>
-
-      <footer>
-        <p class="footer-links">
-          <a href="noodles.html">Noodles</a>
-          <button type="button" class="text-button" id="play-rally">
-            Play Rally Run
-          </button>
-        </p>
-        <p class="colophon">
-          <span>© <span id="copyright-year">2026</span> Rohan Krishnan</span>
-          <span>Philadelphia. Trying to work on cool stuff.</span>
-        </p>
-      </footer>
-    </div>
+    <footer>
+      <p class="muted">© <span id="copyright-year">2026</span> Rohan Krishnan</p>
+    </footer>
 
     <script src="data/site.js"></script>
     <script src="data/projects.js"></script>
     <script src="data/posts.js"></script>
     <script src="script.js"></script>
-    <script src="effects.js"></script>
-    <script src="nav.js"></script>
-    <script src="sound.js"></script>
-    <script src="game-sound.js"></script>
-    <script src="game.js"></script>
   </body>
 </html>
