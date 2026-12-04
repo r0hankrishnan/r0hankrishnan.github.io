@@ -1,31 +1,44 @@
 # r0hankrishnan.github.io
-Personal portfolio website
 
-Design rules (colors, type, layout, component states, motion, sound) live in
-[STYLEGUIDE.md](STYLEGUIDE.md). Read it before changing anything visual.
+This repo is my personal portfolio website. GitHub Pages serves it from the `main` branch.
 
-## Editing content
+## Files
 
-Content lives in `data/` as plain JS files, separate from the rendering
-logic in `script.js` / `noodles.js`.
+| Path | Contents |
+|---|---|
+| `index.html` | The page, with a few lines of CSS |
+| `script.js` | Puts the content from `data/` on the page |
+| `data/` | The site content |
+| `assets/` | Images and the résumé |
+| `archive/` | The old noodles page and the old game. No page links to them. |
 
-- **`data/projects.js`** — the Projects list on the homepage. Add, edit, or
-  delete an object in the array; each needs `title`, `demoUrl`, `codeUrl`,
-  `desc`. Three fields are optional:
-  - `status` shows a small flag above the title. Use it only for something
-    worth flagging, like `"In progress"`; leave it out otherwise.
-  - `demoLabel` replaces the "Try the demo" button text (e.g. `"PyPI"`).
-  - `install` is a command such as `"pip install datashelf"`. It becomes the
-    main button, which copies the command, and the demo link becomes a
-    secondary button.
-- **`data/noodles.js`** — the noodle tier list. Add, edit, or delete an
-  object; each needs `tier` (`S`/`A`/`B`/`C`/`D`/`F`), `src` (path under
-  `assets/`), `alt`, `label`. Moving a noodle to a different tier is just
-  changing its `tier` field.
-- **`data/posts.js`** — the Writing list on the homepage. After publishing a
-  post (on Medium, Substack, anywhere), add an object with `title`, `date`
-  (`YYYY-MM-DD`), `source` and `url`. Order doesn't matter; the page sorts
-  newest first. Filter keys appear automatically once there's more than one
-  source.
-- **`data/site.js`** — email, résumé link, copyright year, and the "Now"
-  block shown on the homepage.
+To see the site, open `index.html` in a browser. It does not need a server.
+
+## Edit the content
+
+### `data/site.js`
+
+This file holds the email address, the résumé link, the copyright year and the "Now" list.
+
+### `data/projects.js`
+
+This file holds the "My Work" list. To add, change or remove a project, edit an object in the array.
+
+Each project must have these fields: `title`, `demoUrl`, `codeUrl` and `desc`.
+
+These fields are optional:
+
+- `status`: a short note under the title, for example `"In progress"`.
+- `demoLabel`: text for the demo link in place of "Try the demo", for example `"PyPI"`.
+- `install`: a command to show before the links, for example `"pip install datashelf"`.
+
+### `data/posts.js`
+
+This file holds the Writing list. When you publish a post, add an object with these fields:
+
+- `title`
+- `date`, in the format `YYYY-MM-DD`
+- `source`, for example `"Medium"`
+- `url`
+
+The order is not important. The page sorts the posts with the newest first.
