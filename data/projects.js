@@ -25,8 +25,8 @@ const projectsData = [
     title: "Datashelf",
     demoUrl: "https://pypi.org/project/datashelf-py/",
     demoLabel: "PyPI",
-    install: "pip install datashelf",
+    // install: "pip install datashelf",
     codeUrl: "https://github.com/r0hankrishnan/datashelf",
-    desc: "A lightweight Python library for versioned tabular data storage, with hash-based deduplication.",
+    desc: "A lightweight Python library for versioned tabular data storage, with hash-based deduplication. It's published on PyPI, feel free to try it out!",
   },
 ];

@@ -17,20 +17,20 @@ document.getElementById("resume-link").href = siteData.resumeUrl;
 document.getElementById("copyright-year").textContent = siteData.copyrightYear;
 
 // ─── Now ─────────────────────────────────────────────────────────────────
-// Each field: [name, value, a note in italics after the name (optional)].
+// A table: one row for each field, with the name in a row header.
 const now = siteData.now;
 const nowFields = [
   ["Location", now.location],
-  ["Education", now.education, "(current)"],
+  ["Education", now.education],
   ["Role", now.role],
   ["Building", now.buildingNote ? `${now.building} (${now.buildingNote})` : now.building],
   ["Reading", now.reading],
 ];
 document.getElementById("now-list").append(
-  ...nowFields.flatMap(([name, value, note]) => {
-    const dt = el("dt", name);
-    if (note) dt.append(" ", el("em", note));
-    return [dt, el("dd", value)];
+  ...nowFields.map(([name, value]) => {
+    const row = el("tr");
+    row.append(el("th", name, { scope: "row" }), el("td", value));
+    return row;
   }),
 );
 
@@ -67,7 +67,7 @@ document.getElementById("post-list").append(
     .sort((a, b) => b.date.localeCompare(a.date))
     .map((post) => {
       const li = el("li");
-      li.append(el("a", post.title, { href: post.url, ...external }), " ");
+      li.append(el("a", post.title, { href: post.url, ...external }), ", ");
       li.append(el("time", monthYear(post.date), { datetime: post.date, class: "muted" }));
       return li;
     }),

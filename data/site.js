@@ -9,10 +9,10 @@ const siteData = {
   copyrightYear: 2026,
   now: {
     location: "Philadelphia, PA",
-    education: "M.S.E. Data Science, Penn SEAS",
+    education: "M.S.E. Data Science, Penn SEAS (current)",
     role: "Data Science Intern @ IDX Exchange",
     building: "Tennis Match Prediction",
-    buildingNote: "", // optional: a short note in parentheses after `building`
+    buildingNote: "Predicting tennis matches using match data from 2000-2026, updated daily", // optional: a short note in parentheses after `building`
     reading: "If Cats Disappeared from the World",
   },
 };
