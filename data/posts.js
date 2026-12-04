@@ -1,9 +1,8 @@
-// ─── Writing ───────────────────────────────────────────────────────────────
-// The Writing list on the homepage. After publishing a post anywhere, add an
-// object here: `title`, `date` (YYYY-MM-DD), `source` (where it's published,
-// e.g. "Medium" or "Substack") and `url`. Order doesn't matter; the page
-// sorts newest first. Filter keys appear automatically once posts come from
-// more than one source.
+// ─── Writing ─────────────────────────────────────────────────────────────
+// The Writing list on the homepage. When you publish a post, add an object
+// with `title`, `date` (YYYY-MM-DD), `source` (for example "Medium") and
+// `url`. The order is not important: the page sorts the posts with the
+// newest first.
 
 const postsData = [
   {

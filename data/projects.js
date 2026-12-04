@@ -1,12 +1,12 @@
-// ─── Projects content ──────────────────────────────────────────────────────
-// To add a project: append an object with `title`, `demoUrl`, `codeUrl` and
-// `desc`. Optional:
-//   status     a small flag above the title, only for something worth
-//              flagging (e.g. "In progress"); leave it out otherwise
-//   demoLabel  replaces the "Try the demo" button text
-//   install    a copyable command (e.g. "pip install x") as the main button
-// To update: edit the fields in place. To remove: delete the object.
-// Order here is the display order (most recent/relevant first).
+// ─── My Work ─────────────────────────────────────────────────────────────
+// To add a project, add an object with `title`, `demoUrl`, `codeUrl` and
+// `desc`. These fields are optional:
+//   status     a short note under the title, for example "In progress"
+//   demoLabel  text for the demo link in place of "Try the demo"
+//   install    a command to show on its own line under the description,
+//              for example "pip install x"
+// To change a project, edit its fields. To remove a project, delete it.
+// The page shows the projects in this order.
 
 const projectsData = [
   {
@@ -25,8 +25,8 @@ const projectsData = [
     title: "Datashelf",
     demoUrl: "https://pypi.org/project/datashelf-py/",
     demoLabel: "PyPI",
-    install: "pip install datashelf",
+    // install: "pip install datashelf",
     codeUrl: "https://github.com/r0hankrishnan/datashelf",
-    desc: "A lightweight Python library for versioned tabular data storage, with hash-based deduplication.",
+    desc: "A lightweight Python library for versioned tabular data storage, with hash-based deduplication. It's published on PyPI, feel free to try it out!",
   },
 ];
