@@ -37,10 +37,13 @@ document.getElementById("project-list").append(
     if (p.status) article.append(el("p", p.status, { class: "muted" }));
     article.append(el("p", p.desc));
 
+    const items = [];
+    if (p.install) items.push(el("code", p.install));
+    items.push(el("a", p.demoLabel || "Try the demo", { href: p.demoUrl, ...external }));
+    items.push(el("a", "View the code", { href: p.codeUrl, ...external }));
+    // Spaces between the items, so that the line can wrap on small screens.
     const links = el("p", "", { class: "links" });
-    if (p.install) links.append(el("code", p.install));
-    links.append(el("a", p.demoLabel || "Try the demo", { href: p.demoUrl, ...external }));
-    links.append(el("a", "View the code", { href: p.codeUrl, ...external }));
+    links.append(...items.flatMap((item) => [item, " "]));
     article.append(links);
     return article;
   }),
