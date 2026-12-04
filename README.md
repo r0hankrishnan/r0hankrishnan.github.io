@@ -30,7 +30,7 @@ These fields are optional:
 
 - `status`: a short note under the title, for example `"In progress"`.
 - `demoLabel`: text for the demo link in place of "Try the demo", for example `"PyPI"`.
-- `install`: a command to show before the links, for example `"pip install datashelf"`.
+- `install`: a command to show on its own line under the description, for example `"pip install datashelf"`.
 
 ### `data/posts.js`
 

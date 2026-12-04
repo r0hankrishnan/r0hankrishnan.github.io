@@ -9,10 +9,10 @@ const siteData = {
   copyrightYear: 2026,
   now: {
     location: "Philadelphia, PA",
-    study: "M.S.E. Data Science, Penn SEAS",
-    role: "Technology Policy Project Lead, Paragon Policy Fellowship",
-    building: "FrameFinder",
-    buildingNote: "semantic search for tennis racquets",
+    education: "M.S.E. Data Science, Penn SEAS",
+    role: "Data Science Intern @ IDX Exchange",
+    building: "Tennis Match Prediction",
+    buildingNote: "", // optional: a short note in parentheses after `building`
     reading: "If Cats Disappeared from the World",
   },
 };

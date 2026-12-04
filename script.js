@@ -17,17 +17,22 @@ document.getElementById("resume-link").href = siteData.resumeUrl;
 document.getElementById("copyright-year").textContent = siteData.copyrightYear;
 
 // ─── Now ─────────────────────────────────────────────────────────────────
+// Each field: [name, value, a note in italics after the name (optional)].
 const now = siteData.now;
 const nowFields = [
   ["Location", now.location],
-  ["Study", now.study],
+  ["Education", now.education, "(current)"],
   ["Role", now.role],
-  ["Building", `${now.building} (${now.buildingNote})`],
+  ["Building", now.buildingNote ? `${now.building} (${now.buildingNote})` : now.building],
   ["Reading", now.reading],
 ];
-document
-  .getElementById("now-list")
-  .append(...nowFields.flatMap(([name, value]) => [el("dt", name), el("dd", value)]));
+document.getElementById("now-list").append(
+  ...nowFields.flatMap(([name, value, note]) => {
+    const dt = el("dt", name);
+    if (note) dt.append(" ", el("em", note));
+    return [dt, el("dd", value)];
+  }),
+);
 
 // ─── My Work ─────────────────────────────────────────────────────────────
 document.getElementById("project-list").append(
@@ -35,10 +40,12 @@ document.getElementById("project-list").append(
     const article = el("article");
     article.append(el("h3", p.title));
     if (p.status) article.append(el("p", p.status, { class: "muted" }));
-    article.append(el("p", p.desc));
+    // The install command goes on its own line in the description.
+    const desc = el("p", p.desc);
+    if (p.install) desc.append(el("br"), el("code", p.install));
+    article.append(desc);
 
     const items = [];
-    if (p.install) items.push(el("code", p.install));
     items.push(el("a", p.demoLabel || "Try the demo", { href: p.demoUrl, ...external }));
     items.push(el("a", "View the code", { href: p.codeUrl, ...external }));
     // Spaces between the items, so that the line can wrap on small screens.

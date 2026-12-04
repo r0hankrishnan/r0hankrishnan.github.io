@@ -3,8 +3,8 @@
 // `desc`. These fields are optional:
 //   status     a short note under the title, for example "In progress"
 //   demoLabel  text for the demo link in place of "Try the demo"
-//   install    a command to show before the links, for example
-//              "pip install x"
+//   install    a command to show on its own line under the description,
+//              for example "pip install x"
 // To change a project, edit its fields. To remove a project, delete it.
 // The page shows the projects in this order.
 
