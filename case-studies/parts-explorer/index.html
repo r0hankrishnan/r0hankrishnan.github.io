@@ -1,0 +1,808 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Parts Explorer: case study | Rohan Krishnan</title>
+    <meta
+      name="description"
+      content="Case study: a bearing selection tool built from the space around the shaft, and what deterministic checks on an AI-assisted build did and did not catch."
+    />
+    <meta name="author" content="Rohan Krishnan" />
+    <link rel="canonical" href="https://r0hankrishnan.github.io/case-studies/parts-explorer/" />
+    <link rel="icon" type="image/png" href="../../assets/avatar-no-bg.png" />
+
+    <meta property="og:title" content="Parts Explorer: case study" />
+    <meta
+      property="og:description"
+      content="Choosing a ball bearing by dragging the walls of your own housing."
+    />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://r0hankrishnan.github.io/case-studies/parts-explorer/" />
+    <meta property="og:image" content="https://r0hankrishnan.github.io/case-studies/parts-explorer/images/bore-34.webp" />
+
+    <!--
+      The base styles are the same as the homepage (index.html): the same column,
+      type size, text color and link color. The styles after the base add figures,
+      wide images, before-and-after pairs and the summary numbers.
+    -->
+    <style>
+      /* ─── Base: the same as the homepage ─── */
+      body {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      a,
+      a:visited {
+        color: #0645ad;
+      }
+      a:active {
+        color: #c5221f;
+      }
+      footer {
+        margin-top: 3.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.3rem 1rem 0.3rem 0;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+      }
+      .links a {
+        margin-right: 1rem;
+        white-space: nowrap;
+      }
+      .muted {
+        color: #595959;
+      }
+
+      /* ─── Case study ─── */
+      a:focus-visible,
+      summary:focus-visible,
+      video:focus-visible {
+        outline: 2px solid #0645ad;
+        outline-offset: 2px;
+      }
+      .crumbs {
+        margin: 0 0 2rem;
+        font-size: 0.9rem;
+      }
+      h1 {
+        margin: 0;
+        line-height: 1.2;
+      }
+      .lede {
+        margin: 0.5rem 0 0;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: #595959;
+      }
+      /* Section titles carry a roman numeral, set apart in a quieter color. */
+      h2 .num {
+        color: #595959;
+        font-weight: 400;
+        margin-right: 0.4rem;
+      }
+      h2 {
+        margin-top: 3.5rem;
+        line-height: 1.25;
+      }
+      h3 {
+        margin: 2rem 0 0.25rem;
+        line-height: 1.3;
+      }
+
+      /* The project facts: a table like the homepage's Now table. */
+      .facts {
+        margin: 2rem 0;
+      }
+      .facts th {
+        width: 1%;
+        white-space: nowrap;
+      }
+      .facts tr + tr th,
+      .facts tr + tr td {
+        border-top: 1px solid #eee;
+      }
+
+      .contents ol {
+        list-style: upper-roman;
+        padding-left: 2.5rem;
+        columns: 2;
+        column-gap: 2rem;
+      }
+
+      /* Figures. Screenshots get a thin border so white edges stay visible. */
+      figure {
+        margin: 2rem 0;
+      }
+      figure img,
+      figure video {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+        background: #fff;
+      }
+      figcaption {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #595959;
+      }
+      figcaption b {
+        color: #1a1a1a;
+      }
+      /* Wide figures go past the text column on large screens. */
+      .wide {
+        width: min(62rem, calc(100vw - 2rem));
+        margin-left: 50%;
+        transform: translateX(-50%);
+      }
+      /* Two images side by side; one above the other on small screens. */
+      .pair {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 1rem;
+        align-items: start;
+      }
+      .pair figure {
+        margin: 0;
+      }
+      .stack figure {
+        margin: 0 0 1rem;
+      }
+
+      /* The summary numbers. */
+      .numbers {
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 1rem;
+        margin: 2rem 0;
+        padding: 1rem 0;
+        border-top: 1px solid #ddd;
+        border-bottom: 1px solid #ddd;
+      }
+      .numbers div {
+        line-height: 1.3;
+      }
+      .numbers strong {
+        display: block;
+        font-size: 1.8rem;
+        line-height: 1.1;
+        font-weight: 600;
+      }
+      .numbers span {
+        font-size: 0.9rem;
+        color: #595959;
+      }
+
+      /* Tables inside the text. */
+      .data {
+        margin: 1.25rem 0;
+        font-size: 0.95rem;
+      }
+      .data th,
+      .data td {
+        border-bottom: 1px solid #eee;
+      }
+      .data thead th {
+        border-bottom: 1px solid #ccc;
+      }
+
+      details {
+        margin: 1.5rem 0;
+      }
+      summary {
+        cursor: pointer;
+        color: #0645ad;
+      }
+
+      @media (max-width: 640px) {
+        .pair,
+        .numbers {
+          grid-template-columns: 1fr 1fr;
+        }
+        .pair.collapse {
+          grid-template-columns: 1fr;
+        }
+        .contents ol {
+          columns: 1;
+        }
+        .lede {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Rohan Krishnan</a>
+      <span class="muted" aria-hidden="true"> / </span>
+      <a href="../../#projects-title">My Work</a>
+    </nav>
+
+    <header>
+      <h1>Parts Explorer</h1>
+      <p class="lede">What if you chose a bearing by dragging the walls of your own housing?</p>
+    </header>
+
+    <main>
+      <figure class="wide">
+        <video
+          controls
+          muted
+          playsinline
+          preload="metadata"
+          width="1280"
+          height="884"
+          poster="./images/walkthrough-poster.webp"
+          aria-describedby="video-caption"
+        >
+          <source src="./images/walkthrough.mp4" type="video/mp4" />
+        </video>
+        <figcaption id="video-caption">
+          A 55-second walkthrough with captions and no sound. The user sets the space, drags the
+          housing wall, chooses a bearing that does not fit, and applies the fix.
+        </figcaption>
+      </figure>
+
+      <table class="facts">
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Design and front end: wireframe, high-fidelity prototype, requirements, style guide, the working app</td>
+          </tr>
+          <tr>
+            <th scope="row">Team</th>
+            <td>Eva (background research), Michael (user interviews), me</td>
+          </tr>
+          <tr>
+            <th scope="row">Course</th>
+            <td>CIS 4120/5120, User Interface Design, University of Pennsylvania</td>
+          </tr>
+          <tr>
+            <th scope="row">Timeline</th>
+            <td>November to December 2026</td>
+          </tr>
+          <tr>
+            <th scope="row">Tools</th>
+            <td>Figma, Figma Make, React, TypeScript, Vite, three.js, Vitest, Playwright, Claude Code</td>
+          </tr>
+          <tr>
+            <th scope="row">Links</th>
+            <td class="links">
+              <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>
+              <a href="https://github.com/r0hankrishnan/parts-explorer" target="_blank" rel="noopener">View the code</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Parts Explorer helps a student engineer choose a ball bearing by starting from the space
+        they have. You drag the housing wall in a side-view drawing, and a list of 50 real NSK
+        bearings sorts itself into the ones that fit and the ones that almost fit. Each near miss
+        names the dimension that blocks it. Choosing one that does not fit shows the overlap, the
+        housing change that would fix it, what that change costs in grams, and how many more
+        bearings it makes available.
+      </p>
+      <p>
+        I built the app with Claude Code inside a set of style and behavior checks that I designed.
+        The first build passed every check in 24 minutes. It then took five hours of using the app
+        myself to make it right, and most of what I fixed came from my own spec, not the code. That
+        gap is the main subject of this case study.
+      </p>
+
+      <div class="numbers" role="list">
+        <div role="listitem"><strong>24 min</strong><span>first build, every check passing</span></div>
+        <div role="listitem"><strong>25</strong><span>changes found by using the app</span></div>
+        <div role="listitem"><strong>5</strong><span>new automated checks from those finds</span></div>
+        <div role="listitem"><strong>8 / 8</strong><span>requirements met, 224 tests</span></div>
+      </div>
+
+      <nav class="contents" aria-labelledby="contents-title">
+        <h2 id="contents-title" style="margin-top: 2rem">Contents</h2>
+        <ol>
+          <li><a href="#problem">The problem</a></li>
+          <li><a href="#research">Research</a></li>
+          <li><a href="#wireframe">Sketches and wireframe</a></li>
+          <li><a href="#prototype">High-fidelity prototype</a></li>
+          <li><a href="#spec">From prototype to spec</a></li>
+          <li><a href="#build">The build</a></li>
+          <li><a href="#missed">What the checks missed</a></li>
+          <li><a href="#new-checks">Turning finds into checks</a></li>
+          <li><a href="#outcome">Outcome</a></li>
+          <li><a href="#reflection">Reflection</a></li>
+        </ol>
+      </nav>
+
+      <!-- ─── I ─── -->
+      <section aria-labelledby="problem">
+        <h2 id="problem"><span class="num">I.</span>The problem</h2>
+        <p>
+          Bearing catalogs are organized by bearing. A designer starts from the other end: a shaft
+          they already have and a housing with limited room. To find a part, a student filters a
+          supplier table by bore, checks the outer diameter and width row by row against their CAD
+          model, and then types the numbers back into CAD.
+        </p>
+        <p>
+          Filters also hide the parts that miss by a millimetre, with no reason given. So the
+          student never learns that a slightly larger housing would allow a stronger bearing. That
+          tradeoff between space and options is the thing we wanted to make visible.
+        </p>
+      </section>
+
+      <!-- ─── II ─── -->
+      <section aria-labelledby="research">
+        <h2 id="research"><span class="num">II.</span>Research</h2>
+        <p>
+          Eva read six sources: two manufacturer selection guides, a robotics forum thread, two
+          engineering education papers and an HCI paper on dynamic queries. Michael interviewed a
+          second-year mechanical engineering student (I1), a member of Penn Electric Racing (I2) and
+          an industry design engineer (I3). I designed against these findings:
+        </p>
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Finding</th>
+              <th scope="col">Design response</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Experts start from the installation space and check load after (NSK). Beginners often know only the shaft diameter (I1).</td>
+              <td>The app opens on the drawing. Load is optional.</td>
+            </tr>
+            <tr>
+              <td>A bearing can match all three main dimensions and still fail (Koyo). Dimensional fit is a first screen only (I3).</td>
+              <td>Every near miss states its blocking dimension, and the app says it is a size check.</td>
+            </tr>
+            <tr>
+              <td>Bearings that match the shaft can still need more housing clearance (I2).</td>
+              <td>The core interaction is dragging the housing wall and watching the list change.</td>
+            </tr>
+            <tr>
+              <td>Students switch between SolidWorks and supplier sites by hand (I1, I2).</td>
+              <td>Dimensions move to and from CAD.</td>
+            </tr>
+            <tr>
+              <td>Live filtering with sliders dates back to 1994 (Shneiderman).</td>
+              <td>The new part is direct manipulation of the geometry and an explanation of each near miss.</td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- ─── III ─── -->
+      <section aria-labelledby="wireframe">
+        <h2 id="wireframe"><span class="num">III.</span>Sketches and wireframe</h2>
+        <p>
+          Each of us drew two sketches. Mine explored two directions: a dimension-first canvas where
+          you set the shaft and space on the drawing and drag the housing out to reveal a tray of new
+          fits, and a catalog-first grid where drawing the housing crosses out the cards that no
+          longer fit.
+        </p>
+        <figure class="wide">
+          <img src="./images/sketch-1.webp" alt="Three hand-drawn frames: a shaft cross-section with a 12 mm label, a 9 mm space marked with a count of bearings that fit, and the housing dragged out by 3 mm with a tray of cards along the bottom." width="1800" height="515" loading="lazy" />
+          <img src="./images/sketch-2.webp" alt="Three hand-drawn frames: an empty canvas beside a grid of cards, a housing drawn with some cards crossed out, and a crossed-out card dragged onto the drawing with a plus X millimetres label." width="1800" height="515" loading="lazy" style="border-top: 0" />
+          <figcaption>My two sketches. Top: dimension-first canvas. Bottom: catalog-first grid.</figcaption>
+        </figure>
+        <p>
+          The wireframe combines the strongest parts of all six sketches into one laptop screen: a
+          drawing on the left and a bearing tray on the right, in six states that follow the example
+          scenario from our project brief. I chose a laptop layout because our users pick parts at a
+          desk next to their CAD tool.
+        </p>
+        <ul>
+          <li>The side cross-section came from three of the six sketches, which reached it separately.</li>
+          <li>Crossing out cards hid what blocked them, so near misses became faded cards with a reason tag.</li>
+          <li>The "+3 mm" sweep from my first sketch makes the space tradeoff something you do, not read.</li>
+          <li>Michael's before-and-after counts became a step chart of fitting bearings against bore size.</li>
+        </ul>
+        <figure class="wide">
+          <img src="./images/wireframe.webp" alt="Six grey-box laptop frames: sketch shaft and housing, set the clearance, see what fits, try a near miss, sweep the clearance, compare and go to supplier." width="1380" height="706" loading="lazy" />
+          <figcaption>The lo-fi wireframe: six states of one screen, with no color, type or real copy, so the review would focus on structure and flow.</figcaption>
+        </figure>
+        <p>
+          At our first mentor meeting the project was rated on track for both usefulness and
+          innovativeness. Two points from that discussion carried forward. Students may recognize a
+          part by sight without knowing its name or where to order it, which supported plain-language
+          type explainers and a catalog link on every card. Results also have to be accurate while
+          staying specific to the user's joint, which supported a strict fit rule and near-miss
+          reasons in the user's own millimetres.
+        </p>
+      </section>
+
+      <!-- ─── IV ─── -->
+      <section aria-labelledby="prototype">
+        <h2 id="prototype"><span class="num">IV.</span>High-fidelity prototype</h2>
+        <p>
+          I built the prototype in Figma Make as a clickable laptop screen, so the critique audience
+          could drag the housing wall instead of imagining it. I started it from a detailed written
+          spec: style tokens, the fit rule with expected test values, every screen and a 13-item
+          interaction checklist. Then I refined it by editing in the visual designer, giving written
+          feedback on specific elements, making lasso edits and marking up screenshots.
+        </p>
+        <div class="pair wide collapse">
+          <figure>
+            <img src="./images/proto-workspace.webp" alt="Prototype workspace: a 2D section with drag handles, joint settings fields, and a Fits your space list with near misses below." width="800" height="500" loading="lazy" />
+            <figcaption>The workspace, with a Housing bore field next to the drawing.</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/proto-conflict.webp" alt="Prototype drawing of a bearing that is too large, with the overlap shaded amber." width="416" height="230" loading="lazy" />
+            <figcaption>A bearing that does not fit, drawn in place with the overlap in amber.</figcaption>
+          </figure>
+        </div>
+        <p>The prototype set the visual language that the final app kept:</p>
+        <ul>
+          <li><b>Color carries status only.</b> Blue marks what you can move, teal means fits and amber means conflict. Nothing else uses those colors.</li>
+          <li><b>Numbers in a monospace face,</b> so columns of millimetres line up.</li>
+          <li><b>The conflict is shown in place,</b> next to its reason and the housing size that fixes it.</li>
+          <li><b>The cost of a fix is a number:</b> weights for shaft, housing and bearing, because our racing interviewee works under weight limits.</li>
+        </ul>
+        <p>
+          The in-class critique asked for a 3D view with standard views, material selection with
+          weight estimates, and adjustable shaft dimensions. I wrote these into our technical
+          requirements, then wrote a second spec for the prototype from those requirements and
+          refined the result the same way. Our mentor approved the requirements and asked for two
+          more: a Try action that shows a bearing in the drawing and its effect, and a live list of
+          bearings you can buy. Later the mentor asked that the fix also show how many more bearings
+          it would allow.
+        </p>
+      </section>
+
+      <!-- ─── V ─── -->
+      <section aria-labelledby="spec">
+        <h2 id="spec"><span class="num">V.</span>From prototype to spec</h2>
+        <p>
+          Our first coded prototype had drifted from our own requirements: different fonts and
+          colors, sliders in place of the draggable drawing, and no weights. A design described in
+          conversation leaves gaps, and whatever fills them is a guess. For the production build I
+          wanted a spec precise enough that any departure from it would fail a check.
+        </p>
+        <p>
+          Before any production code, I turned the prototype and requirements into four documents and
+          a set of machine checks. I used Claude as a reviewer at this stage: to look for gaps and
+          contradictions, to check engineering facts outside my expertise, and to argue the other
+          side of my decisions.
+        </p>
+        <table class="data">
+          <thead>
+            <tr>
+              <th scope="col">Document or check</th>
+              <th scope="col">What it fixes in place</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>Requirements R1 to R8</td><td>Every behavior with numbers worked out by hand. A 12 mm shaft in a 28 mm bore, 10 mm wide, gives exactly two fits, and the 6201 reads "Outer diameter 4 mm too big."</td></tr>
+            <tr><td>Style guide</td><td>Principles, every color and type token, spacing, motion, the icon set, each component's states, drawing conventions, copy rules and accessibility rules</td></tr>
+            <tr><td>Screen list</td><td>Every screen and state, what each element does, its requirement and a test id</td></tr>
+            <tr><td>Decision log</td><td>Each decision, the options considered and the research it traces to</td></tr>
+            <tr><td>Lint rules</td><td>Reject any raw color, size or font in code, and any icon outside an approved set</td></tr>
+            <tr><td>Named tests</td><td>A unit test for every number in the requirements; end-to-end tests for drag accuracy within 2 px, keyboard control and the 3D views</td></tr>
+          </tbody>
+        </table>
+        <p>Some decisions from this stage, with the reasoning:</p>
+        <ul>
+          <li><b>Any shaft size, explained.</b> The first draft used a dropdown of seven standard sizes. I pushed back: a beginner with an 11 mm shaft would hit a wall with no explanation. Bearing bores come in standard sizes, and a loose fit lets the ring creep, so the app accepts any number and answers with the nearest standard sizes.</li>
+          <li><b>Exact drag, snap on release.</b> Snapping to whole millimetres during the drag would lag the cursor by up to 4 px at 1920 px wide and fail our own 2 px requirement. The handle follows the cursor and rounds when you let go.</li>
+          <li><b>IBM Carbon icons.</b> They are designed to pair with IBM Plex, our typeface, and avoid the stock look of many generated apps.</li>
+          <li><b>Open on the example joint.</b> An empty canvas makes a new user guess the first step. Opening at 12, 28 and 10 mm shows a working state at once.</li>
+        </ul>
+      </section>
+
+      <!-- ─── VI ─── -->
+      <section aria-labelledby="build">
+        <h2 id="build"><span class="num">VI.</span>The build</h2>
+        <p>
+          I organized the build into six phases, ordered by risk: the numbers engine first, then the
+          2D drag, the bearing list and fix panel, the 3D viewer, the chart and compare page, and
+          hardening. Each phase had a done condition made of named tests. The rules said never to
+          change an expected number to make a test pass, and to stop if two documents contradicted
+          each other.
+        </p>
+        <p>
+          Claude Code ran all six phases in about 24 minutes. Typecheck, both linters, the unit tests
+          and the production build all passed. By the spec, the app was done.
+        </p>
+        <figure class="wide">
+          <img src="./images/after-build.webp" alt="The app right after the first build, with long copy on each bearing card." width="1800" height="1125" loading="lazy" />
+          <figcaption>The app right after the first build, with every check passing.</figcaption>
+        </figure>
+        <p>
+          Then I worked through the example scenario as a student would. Over the next five hours I
+          made 25 changes that no check had flagged.
+        </p>
+      </section>
+
+      <!-- ─── VII ─── -->
+      <section aria-labelledby="missed">
+        <h2 id="missed"><span class="num">VII.</span>What the checks missed</h2>
+        <p>
+          In each case below, the checks did what they were built to do. The problem was somewhere
+          they could not look.
+        </p>
+
+        <h3>The spec was wrong, and the checks enforced it</h3>
+        <p>
+          Every string in the app came from the style guide, so the copy checks passed. On screen,
+          the copy was too long: mounting notes, shoulder checks and buying notes on every card
+          pushed the list below the fold. I moved the detail behind an information tooltip and
+          rewrote the copy rules. Middle dots ("Fits · 2") were in the style guide's own examples
+          and read as filler, so I removed them and made that a rule. A teal outline marked bearings
+          that newly fit, but nothing said so, and I took it for a bug myself. It now has a "New"
+          label that explains it.
+        </p>
+        <div class="pair">
+          <figure>
+            <img src="./images/cards-before.webp" alt="Bearing cards before: long mounting notes, middle dots and a full-width Add to compare button." width="768" height="1120" loading="lazy" />
+            <figcaption><b>Before.</b> Copy from the style guide, exactly.</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/cards-after.webp" alt="Bearing cards after: one line of numbers, notes behind an information icon, near misses with an amber reason." width="768" height="1120" loading="lazy" />
+            <figcaption><b>After.</b> Detail behind the information icon, no dots.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Met the requirement, failed the person</h3>
+        <p>
+          Requirement R4 asked that a user can drag a bearing card onto the drawing, and the
+          end-to-end test proved it worked. Using it, I saw that nothing on the card suggests it can
+          be dragged into a drawing. I made clicking a card choose it, and hovering a card shows a
+          dashed preview in place, so you look first and commit second. Dragging still works, so R4
+          still holds.
+        </p>
+        <figure class="wide">
+          <img src="./images/hover-preview.gif" alt="Animation: hovering bearing cards draws a dashed preview of each bearing in the drawing." width="960" height="600" loading="lazy" />
+          <figcaption>Hover a card to see the bearing in place before choosing it.</figcaption>
+        </figure>
+        <p>
+          The same pattern showed up elsewhere. A bearing rated below the entered load showed a
+          warning and nothing else; a bigger housing cannot make a bearing stronger, so I added a
+          panel listing stronger bearings and the space each needs. The drawing settings sliders
+          had no visible effect with no bearing chosen, so settings now draw a sample bearing.
+        </p>
+        <div class="pair wide collapse">
+          <figure>
+            <img src="./images/settings-before.webp" alt="Drawing settings before: 2D and 3D sliders together, and no bearing in the drawing to show their effect." width="1280" height="945" loading="lazy" />
+            <figcaption><b>Before.</b> Sliders for both views, and nothing in the drawing to change.</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/settings-after.webp" alt="Drawing settings after: a 2D and 3D toggle and a sample bearing drawn in the joint." width="1280" height="945" loading="lazy" />
+            <figcaption><b>After.</b> One view at a time, with a sample bearing.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Rendered, but not visible</h3>
+        <p>
+          The tests checked that each tooltip existed and had the right text. None checked that a
+          person could read it, and two rendered under card borders. In 3D, a bearing that did not
+          fit was painted orange all over and its overlap with the housing flickered, because the two
+          shapes shared faces. Every color was a valid token, so lint passed. I sent a reference
+          render and set the rule: rings stay steel, only the overlap is colored, in the same amber
+          as every other conflict.
+        </p>
+        <div class="pair">
+          <figure>
+            <img src="./images/tooltip-before.webp" alt="A tooltip partly hidden under the borders of bearing cards." width="768" height="760" loading="lazy" />
+            <figcaption><b>Before.</b> The tooltip sits under the cards.</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/tooltip-after.webp" alt="The same tooltip fully readable above the cards." width="848" height="940" loading="lazy" />
+            <figcaption><b>After.</b> Tooltips render in a top layer.</figcaption>
+          </figure>
+        </div>
+        <div class="pair wide">
+          <figure>
+            <img src="./images/3d-before.webp" alt="3D view before: the whole bearing colored orange." width="1800" height="1303" loading="lazy" />
+            <figcaption><b>Before.</b> The whole bearing is orange and the overlap flickers.</figcaption>
+          </figure>
+          <figure>
+            <img src="./images/3d-after.webp" alt="3D view after: steel bearing rings with only the overlapping region in amber." width="1800" height="1330" loading="lazy" />
+            <figcaption><b>After.</b> Steel rings, with only the overlap in amber.</figcaption>
+          </figure>
+        </div>
+
+        <h3>Lost without a decision</h3>
+        <p>
+          My prototype had a Housing bore field. When the spec was rewritten around the drag
+          interaction, the field disappeared. Nobody decided to remove it, so no decision record
+          mentioned it and no test looked for it. I noticed four hours into testing and restored it:
+          it lets users type a size straight from their CAD drawing and is easier with a keyboard or
+          screen reader.
+        </p>
+        <figure class="stack wide">
+          <img src="./images/toolbar-before.webp" alt="Toolbar before: Shaft, Width and material fields, with no housing bore field." width="1800" height="162" loading="lazy" />
+          <img src="./images/toolbar-after.webp" alt="Toolbar after: a Housing bore field between Shaft and Width." width="1800" height="162" loading="lazy" style="border-top: 0" />
+          <figcaption><b>Before and after.</b> The Housing bore field back between Shaft and Width.</figcaption>
+        </figure>
+
+        <h3>Research needs that never became requirements</h3>
+        <p>
+          Two interviewees described retyping numbers between SolidWorks and supplier sites, but
+          that need never reached requirements R1 to R8, so there was nothing to enforce. I added CAD
+          import and export: SolidWorks equations to drive a parametric model, a parameters file for
+          Fusion and Onshape, and a DXF section for a sketch. A materials review showed the list
+          offered plastic shafts, which cannot carry a bearing's inner ring, and left out cast iron,
+          the usual housing material. Shaft and housing now have separate lists, and the mounting
+          notes change with the material.
+        </p>
+        <figure class="wide">
+          <img src="./images/cad-export-import.gif" alt="Animation: the export menu with SolidWorks, CSV and DXF options, then importing a SolidWorks file with a summary of the values it will change." width="960" height="600" loading="lazy" />
+          <figcaption>Dimensions go to and from CAD. Import shows what it will change before it applies.</figcaption>
+        </figure>
+
+        <h3>An environment the tests never ran in</h3>
+        <p>
+          Every test ran in Chromium. In Firefox the tab icon was missing, because the SVG icon had
+          a double hyphen inside an XML comment, which Chrome accepts and Firefox rejects.
+        </p>
+
+        <details>
+          <summary>All 25 changes</summary>
+          <table class="data">
+            <thead>
+              <tr><th scope="col">#</th><th scope="col">Found by hand</th><th scope="col">Change</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>1</td><td>Copy too wordy everywhere</td><td>New copy rules; detail behind tooltips</td></tr>
+              <tr><td>2</td><td>No way to see a bearing before choosing it</td><td>Hover preview</td></tr>
+              <tr><td>3</td><td>Settings tooltip cut off; no "in settings" state</td><td>Pressed state "Editing drawing"</td></tr>
+              <tr><td>4</td><td>3D conflict all orange, overlap flickering</td><td>Steel rings, amber overlap only</td></tr>
+              <tr><td>5</td><td>Drag onto the drawing not discoverable</td><td>Click to choose</td></tr>
+              <tr><td>6</td><td>Middle dots in copy</td><td>Removed; written rule</td></tr>
+              <tr><td>7</td><td>Tooltip under card borders</td><td>Tooltips in a top layer; tooltip test</td></tr>
+              <tr><td>8</td><td>Unexplained teal outline</td><td>"New" label with tooltip</td></tr>
+              <tr><td>9</td><td>Both views' sliders at once; zoom felt unnatural</td><td>2D/3D toggle; zoom toward the cursor</td></tr>
+              <tr><td>10</td><td>Load warning with no way forward</td><td>Load panel with stronger bearings</td></tr>
+              <tr><td>11</td><td>Developer links visible; no CAD exchange</td><td>Developer page hidden; CAD import and export</td></tr>
+              <tr><td>12</td><td>Warning card flush against the drawing</td><td>16 px inset rule</td></tr>
+              <tr><td>13</td><td>Screen-reader support untested</td><td>Accessibility test</td></tr>
+              <tr><td>14</td><td>Settings showed no change with no bearing chosen</td><td>Sample bearing</td></tr>
+              <tr><td>15</td><td>No app mark or tab icon</td><td>Bearing mark and favicon</td></tr>
+              <tr><td>16</td><td>Text spilling out of a card</td><td>Layout containment test</td></tr>
+              <tr><td>17</td><td>"More" dropdown beside empty space</td><td>All seven 3D views in one row</td></tr>
+              <tr><td>18</td><td>Information icon with no tooltip</td><td>Rule: never an icon without a tooltip</td></tr>
+              <tr><td>19</td><td>3D view stayed selected after orbiting away</td><td>Views deselect on a manual move</td></tr>
+              <tr><td>20</td><td>Import tested only on clean input</td><td>12 test files, including Excel and an empty file</td></tr>
+              <tr><td>21</td><td>Unreadable values skipped silently</td><td>A warning names each skipped value</td></tr>
+              <tr><td>22</td><td>Housing bore field missing</td><td>Restored</td></tr>
+              <tr><td>23</td><td>Unrealistic material choices</td><td>Separate lists; notes that follow the material</td></tr>
+              <tr><td>24</td><td>No tab icon in Firefox</td><td>Fixed; well-formed SVG test</td></tr>
+              <tr><td>25</td><td>Dimension line through a label</td><td>Labels drawn after lines</td></tr>
+            </tbody>
+          </table>
+        </details>
+      </section>
+
+      <!-- ─── VIII ─── -->
+      <section aria-labelledby="new-checks">
+        <h2 id="new-checks"><span class="num">VIII.</span>Turning finds into checks</h2>
+        <p>
+          After a settings change pushed text outside its card, I asked whether a deterministic
+          check could catch that kind of mistake before a change. None existed, so I specified one.
+          From then on, every find that could be stated as a pass-or-fail rule became a test, so the
+          same mistake could not come back in a later change.
+        </p>
+        <table class="data">
+          <thead>
+            <tr><th scope="col">New check</th><th scope="col">What it does</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Tooltip readability</td><td>Hovers every tooltip on every screen and fails if any is clipped or covered</td></tr>
+            <tr><td>Layout containment</td><td>Renders every main state at 1024, 1280 and 1920 px and fails if text leaves its container</td></tr>
+            <tr><td>Screen-reader output</td><td>Checks headings, labels, live announcements and the skip link</td></tr>
+            <tr><td>Well-formed SVG</td><td>Parses the tab icon as strict XML</td></tr>
+            <tr><td>Import test files</td><td>Twelve realistic files, including an Excel file, a renamed image and an empty file</td></tr>
+          </tbody>
+        </table>
+        <p>
+          The new checks had their own blind spot. Hours after adding the layout check, while taking
+          screenshots for this page, I saw a dimension line running through the "Housing bore Ø 34
+          mm" label. The rename that restored the field had made the label longer. The layout check
+          measures HTML boxes and cannot see text inside the SVG drawing, so it passed. I fixed it
+          with a drafting convention: draw the lines first and the labels on top.
+        </p>
+        <p>
+          The changes that stayed manual were matters of taste (the dots, copy length, zoom that felt
+          wrong), of discoverability (whether anyone would think to drag a card), and of remembered
+          intent (the missing field). A check can only enforce what someone has already decided and
+          written down.
+        </p>
+      </section>
+
+      <!-- ─── IX ─── -->
+      <section aria-labelledby="outcome">
+        <h2 id="outcome"><span class="num">IX.</span>Outcome</h2>
+        <p>
+          In under a minute, a student can open the app on a working example, drag the housing bore
+          from 28 to 34 mm and watch the fitting bearings go from two to four. They can then choose
+          the 6201, see why it did not fit before and what the fix costs, check it in 3D, and export
+          the dimensions to SolidWorks.
+        </p>
+        <figure class="wide">
+          <img src="./images/drag-updates-list.gif" alt="Animation: dragging the housing wall from 28 to 34 mm while two near misses move up into Fits." width="960" height="600" loading="lazy" />
+          <figcaption>Drag the housing wall: near misses move up into Fits while you drag.</figcaption>
+        </figure>
+        <figure class="wide">
+          <img src="./images/conflict-fix.webp" alt="The 6201 chosen at a 28 mm bore: overlap in amber, the reason Outer diameter 4 mm too big, and a fix panel with weights and the number of bearings that fit after the fix." width="1800" height="1125" loading="lazy" />
+          <figcaption>A bearing that does not fit: the overlap, the reason, the fix and its effect on weight and on how many bearings fit.</figcaption>
+        </figure>
+        <figure class="wide">
+          <img src="./images/3d-views.gif" alt="Animation: orbiting the 3D cutaway of shaft, bearing and housing, then switching to the end view and the isometric view." width="960" height="600" loading="lazy" />
+          <figcaption>The same joint in 3D, with seven preset views. The end view shows the parts as circles inside circles, to scale.</figcaption>
+        </figure>
+        <figure class="wide">
+          <img src="./images/shaft-11.webp" alt="An 11 mm shaft entered: the bearing list says no bearing has an 11 mm bore and offers Use 10 mm and Use 12 mm." width="1800" height="1125" loading="lazy" />
+          <figcaption>A non-standard shaft gets an explanation and the nearest standard sizes.</figcaption>
+        </figure>
+        <p>
+          The app meets all eight requirements, with 170 unit tests and 54 end-to-end tests
+          passing. The functionality demo deadline moved to the end of December 4, and we demoed
+          that afternoon. <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>.
+        </p>
+      </section>
+
+      <!-- ─── X ─── -->
+      <section aria-labelledby="reflection">
+        <h2 id="reflection"><span class="num">X.</span>Reflection</h2>
+        <p>
+          Writing the spec as tokens, named tests and lint rules did its job: the first build matched
+          the requirements to the letter in 24 minutes. What the setup could not do was judge whether
+          the result was usable. It checked the documents I wrote, and the documents had gaps and
+          errors that only showed on screen.
+        </p>
+        <p>
+          The most useful work I did on the build was using the app as a target user would and
+          noticing friction. The next most useful was turning each find into a rule or a test. I
+          would keep that loop and start it earlier. Next time I would:
+        </p>
+        <ul>
+          <li><b>Test the interaction before writing the spec.</b> Dragging a card onto the drawing was in the wireframe, the prototype and a requirement. A five-minute hallway test would have shown it was not discoverable.</li>
+          <li><b>Keep a list of every control in the prototype</b> and check it against the screen list, so nothing drops out without a decision.</li>
+          <li><b>Trace each user need to a requirement</b> before the build. CAD exchange was the clearest need in our interviews and still missed the requirements.</li>
+          <li><b>Start the build sooner</b> and put the app in front of a target user before the demo.</li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="credits">
+        <h2 id="credits">Credits and AI use</h2>
+        <p>
+          Eva led the background research and Michael led the user interviews; each of us drew our
+          own sketches. I made the wireframe, the prototype, the requirements, the style guide and
+          the app. I used AI to stress-test my reasoning, look for gaps in the design and iterate
+          quickly: Figma Make generated prototype iterations from my specs and feedback, Claude
+          reviewed the requirements and checked engineering facts, and Claude Code wrote the app's
+          code and tests to my specs. Every commit credits it. Bearing data comes from the NSK online
+          catalog.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p class="links">
+        <a href="../../">Back to the homepage</a>
+        <a href="https://github.com/r0hankrishnan/parts-explorer" target="_blank" rel="noopener">View the code</a>
+      </p>
+      <p class="muted">© 2026 Rohan Krishnan</p>
+    </footer>
+  </body>
+</html>

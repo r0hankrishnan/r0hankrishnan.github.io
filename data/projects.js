@@ -5,10 +5,19 @@
 //   demoLabel  text for the demo link in place of "Try the demo"
 //   install    a command to show on its own line under the description,
 //              for example "pip install x"
+//   caseStudyUrl  a link to a case study page on this site, for example
+//              "./case-studies/parts-explorer/"
 // To change a project, edit its fields. To remove a project, delete it.
 // The page shows the projects in this order.
 
 const projectsData = [
+  {
+    title: "Parts Explorer",
+    caseStudyUrl: "./case-studies/parts-explorer/",
+    demoUrl: "https://r0hankrishnan.github.io/parts-explorer/",
+    codeUrl: "https://github.com/r0hankrishnan/parts-explorer",
+    desc: "A tool for choosing a ball bearing by dragging the walls of your own housing. It shows which real NSK bearings fit, which almost fit and why, and what a few more millimetres of space would unlock. Built in React, TypeScript and three.js for a UI design course at Penn.",
+  },
   {
     title: "Frame Finder",
     demoUrl: "https://frame-finder.up.railway.app/",
