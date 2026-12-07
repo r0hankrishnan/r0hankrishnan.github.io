@@ -1,0 +1,321 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Frame Finder | Rohan Krishnan</title>
+    <meta
+      name="description"
+      content="Frame Finder: a natural-language search engine for tennis racquets, built on hybrid retrieval with LLM query parsing."
+    />
+    <meta name="author" content="Rohan Krishnan" />
+    <link rel="canonical" href="https://r0hankrishnan.github.io/case-studies/frame-finder/" />
+    <link rel="icon" type="image/png" href="../../assets/avatar-no-bg.png" />
+
+    <meta property="og:title" content="Frame Finder" />
+    <meta property="og:description" content="Search for a tennis racquet by describing how you play." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://r0hankrishnan.github.io/case-studies/frame-finder/" />
+    <meta property="og:image" content="https://r0hankrishnan.github.io/case-studies/frame-finder/images/frame-finder.webp" />
+
+    <!--
+      The base styles are the same as the homepage (index.html). The styles
+      after the base add the facts table, figures, data tables and code blocks.
+      The other project write-ups in case-studies/ use the same styles.
+    -->
+    <style>
+      /* ─── Base: the same as the homepage ─── */
+      body {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      a,
+      a:visited {
+        color: #0645ad;
+      }
+      a:active {
+        color: #c5221f;
+      }
+      footer {
+        margin-top: 3.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.3rem 1rem 0.3rem 0;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+      }
+      .links a {
+        margin-right: 1rem;
+        white-space: nowrap;
+      }
+      .muted {
+        color: #595959;
+      }
+
+      /* ─── Write-up ─── */
+      a:focus-visible {
+        outline: 2px solid #0645ad;
+        outline-offset: 2px;
+      }
+      .crumbs {
+        margin: 0 0 2rem;
+        font-size: 0.9rem;
+      }
+      h1 {
+        margin: 0;
+        line-height: 1.2;
+      }
+      .lede {
+        margin: 0.5rem 0 0;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: #595959;
+      }
+      .facts {
+        margin: 2rem 0;
+      }
+      .facts th {
+        width: 1%;
+        white-space: nowrap;
+      }
+      .facts tr + tr th,
+      .facts tr + tr td {
+        border-top: 1px solid #eee;
+      }
+      figure {
+        margin: 2rem 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+      }
+      figcaption {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #595959;
+      }
+      .data {
+        margin: 1.25rem 0;
+        font-size: 0.95rem;
+      }
+      .data th,
+      .data td {
+        border-bottom: 1px solid #eee;
+      }
+      .data thead th {
+        border-bottom: 1px solid #ccc;
+      }
+      /* Long inline code, such as a file path, wraps on small screens. */
+      p code,
+      li code {
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        padding: 0.75rem 1rem;
+        background: #f6f6f6;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 640px) {
+        .lede {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Rohan Krishnan</a>
+      <span class="muted" aria-hidden="true"> / </span>
+      <a href="../../#projects-title">My Work</a>
+    </nav>
+
+    <header>
+      <h1>Frame Finder</h1>
+      <p class="lede">Search for a tennis racquet by describing how you play.</p>
+    </header>
+
+    <main>
+      <table class="facts">
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Everything: data pipeline, search engine, API, frontend and deployment</td>
+          </tr>
+          <tr>
+            <th scope="row">Context</th>
+            <td>Personal project</td>
+          </tr>
+          <tr>
+            <th scope="row">Timeline</th>
+            <td>March to July 2026</td>
+          </tr>
+          <tr>
+            <th scope="row">Stack</th>
+            <td>Python, sentence-transformers, BM25, Anthropic API, FastAPI, PostgreSQL, Docker, Railway</td>
+          </tr>
+          <tr>
+            <th scope="row">Links</th>
+            <td class="links">
+              <a href="https://frame-finder.up.railway.app/" target="_blank" rel="noopener">Try the demo</a>
+              <a href="https://github.com/r0hankrishnan/frame-finder" target="_blank" rel="noopener">View the code</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        Frame Finder is a search engine for tennis racquets that takes plain English. You type
+        something like "arm-friendly racquet for an aggressive baseliner with a big topspin
+        forehand" and get back a ranked list of more than 300 racquets from 11 brands, each with
+        its specs, a short description and a link to buy it.
+      </p>
+
+      <figure>
+        <img src="./images/frame-finder.webp" alt="The Frame Finder home page: the headline Describe your game. We'll find you a frame., above a search box with the example query arm-friendly racquet for an aggressive baseliner." width="1800" height="951" />
+      </figure>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>
+          Racquet shopping usually means one of two things: filtering by exact specs like head size
+          and weight, or buying what your favorite player uses. But players describe what they want
+          in terms of feel, such as "easy on the arm", "lots of spin" or "stable on the volley", and
+          a spec sheet doesn't map cleanly to any of those. Enthusiasts close that gap by reading
+          forums and watching reviews. I wanted to search by feel and playstyle directly.
+        </p>
+      </section>
+
+      <section aria-labelledby="data">
+        <h2 id="data">The data</h2>
+        <p>
+          I scraped Tennis Warehouse's adult racquet catalogue and ran it through four stages:
+          scrape, clean, distill and build. Each stage writes its own files, so I can inspect and
+          rerun any step on its own.
+        </p>
+        <p>
+          The distill step is the interesting one. Product pages are written as marketing copy, so
+          an LLM rewrites each one into a short description focused on feel: power, control, spin,
+          comfort, maneuverability and who the racquet suits. It may only use claims the page
+          actually makes. Because a full run costs time and money, the step works in batches, retries
+          with backoff, and saves partial progress so a crash never loses finished work. Each batch
+          is checked to make sure the racquet IDs that come back match the ones sent. I added a count
+          check after the first full run returned a duplicate ID that a set comparison alone had
+          missed.
+        </p>
+      </section>
+
+      <section aria-labelledby="search">
+        <h2 id="search">How a search works</h2>
+        <ol>
+          <li>
+            <b>Parse the query.</b> An LLM splits the query into two parts: a natural-language
+            description of intent for semantic search, and keyword terms mapped to the catalogue's
+            categories for keyword search.
+          </li>
+          <li>
+            <b>Search two ways.</b> Semantic search compares an embedding of the query with
+            embeddings of the distilled descriptions. Keyword search (BM25) runs over a wider text
+            field: name, power level, stroke style, swing speed and description.
+          </li>
+          <li>
+            <b>Fuse the results.</b> Reciprocal rank fusion combines the two ranked lists by
+            position, and the top results go back to the user.
+          </li>
+        </ol>
+      </section>
+
+      <section aria-labelledby="decisions">
+        <h2 id="decisions">Key decisions</h2>
+        <p>
+          I kept a decision record for each significant choice, with the context, the alternatives
+          and why I rejected them. A few of the important ones:
+        </p>
+        <ul>
+          <li>
+            <b>Rank fusion over weighted scores.</b> Blending the two scores with weights would need
+            tuning, and I had no labeled relevance data to tune or defend those weights. Fusing by
+            rank avoids the question.
+          </li>
+          <li>
+            <b>The LLM translates; it isn't the expert.</b> Tennis knowledge lives in the schema and
+            the prompt, which I designed. At runtime the model only does a narrow translation from a
+            query to search terms, which keeps its output predictable.
+          </li>
+          <li>
+            <b>Different text for each retriever.</b> Semantic search only sees the distilled
+            description, so brand names and marketing words don't pull unrelated racquets together
+            in the embedding space. Keyword search gets the broader text, where exact terms help.
+          </li>
+          <li>
+            <b>Fail soft.</b> If query parsing fails, both searches fall back to the raw query. An
+            LLM outage makes results worse but never takes search down.
+          </li>
+          <li>
+            <b>Swappable LLM providers.</b> Both LLM steps go through one adapter with Anthropic and
+            Google implementations, and every response is validated against a typed schema.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="shipping">
+        <h2 id="shipping">Shipping it</h2>
+        <p>
+          The search engine is a plain Python library with a command-line tool. A FastAPI app sits on
+          top of it and only translates between HTTP and the library, so the engine doesn't know it's
+          on the web. The engine loads once at startup, and each search runs in a thread pool so
+          slow requests don't block the server. Requests are rate-limited by IP address. The app runs
+          in Docker on Railway with a managed Postgres database.
+        </p>
+        <p>
+          Every search, and every result shown for it, is logged to Postgres, and users can give a
+          result a thumbs up. Logging what was shown, not just what was liked, captures the results
+          people passed over. That's the signal I need to measure the ranking later.
+        </p>
+      </section>
+
+      <section aria-labelledby="next">
+        <h2 id="next">What's next</h2>
+        <p>
+          The biggest gap is evaluation. I haven't measured retrieval quality yet, so I can't put a
+          number on how good the results are. The next step is a labeled set of queries, scored with
+          Hit@N and mean reciprocal rank, to find where the search fails. After that:
+        </p>
+        <ul>
+          <li>Use the numeric specs the data already has (head size, weight, balance, stiffness) as a third ranked list.</li>
+          <li>Update the catalogue incrementally, so only new or changed racquets are distilled and embedded again.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer>
+      <p class="links">
+        <a href="../../">Back to the homepage</a>
+        <a href="https://github.com/r0hankrishnan/frame-finder" target="_blank" rel="noopener">View the code</a>
+      </p>
+      <p class="muted">Racquet data comes from Tennis Warehouse. This project is not affiliated with Tennis Warehouse.</p>
+      <p class="muted">© 2026 Rohan Krishnan</p>
+    </footer>
+  </body>
+</html>

@@ -10,7 +10,7 @@ This repo is my personal portfolio website. GitHub Pages serves it from the `mai
 | `script.js` | Puts the content from `data/` on the page |
 | `data/` | The site content |
 | `assets/` | Images and the résumé |
-| `case-studies/` | One static page for each project case study, with its images |
+| `case-studies/` | One static write-up page for each project, with its images |
 | `archive/` | The old noodles page and the old game. No page links to them. |
 
 To see the site, open `index.html` in a browser. It does not need a server.
@@ -32,11 +32,11 @@ These fields are optional:
 - `status`: a short note under the title, for example `"In progress"`.
 - `demoLabel`: text for the demo link in place of "Try the demo", for example `"PyPI"`.
 - `install`: a command to show on its own line under the description, for example `"pip install datashelf"`.
-- `caseStudyUrl`: a link to a case study page on this site, for example `"./case-studies/parts-explorer/"`. The project then shows a "Read the case study" link.
+- `caseStudyUrl`: a link to a write-up page on this site, for example `"./case-studies/parts-explorer/"`. The project then shows a "Read more" link.
 
 ### `case-studies/`
 
-Each case study is one static page in its own folder, for example `case-studies/parts-explorer/index.html`. The images for the page are in the `images/` folder next to it. The case studies are not in `/<project-name>/` because GitHub Pages serves the project sites at those paths.
+Each write-up is one static page in its own folder, for example `case-studies/parts-explorer/index.html`. The images for the page are in the `images/` folder next to it. The Frame Finder, Flight Delay Predictor and DataShelf pages use the same styles. To add a write-up, copy one of these pages and change the text. The write-ups are not in `/<project-name>/` because GitHub Pages serves the project sites at those paths.
 
 ### `data/posts.js`
 
