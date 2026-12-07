@@ -6,7 +6,7 @@
     <title>Parts Explorer: case study | Rohan Krishnan</title>
     <meta
       name="description"
-      content="Case study: a bearing selection tool built from the space around the shaft, and what deterministic checks on an AI-assisted build did and did not catch."
+      content="Case study: designing a bearing selection tool that starts from the space a student engineer has, from research and sketches to a working app."
     />
     <meta name="author" content="Rohan Krishnan" />
     <link rel="canonical" href="https://r0hankrishnan.github.io/case-studies/parts-explorer/" />
@@ -305,17 +305,18 @@
         bearings it makes available.
       </p>
       <p>
-        I built the app with Claude Code inside a set of style and behavior checks that I designed.
-        The first build passed every check in 24 minutes. It then took five hours of using the app
-        myself to make it right, and most of what I fixed came from my own spec, not the code. That
-        gap is the main subject of this case study.
+        My part of the project was the design: turning our team's research into a wireframe, a
+        high-fidelity prototype, the requirements and a style guide, and then building and refining
+        the working app. This case study follows that process. The most important lesson came at
+        the end: a design that matched every written requirement still had problems that only
+        showed when I used it as a student would.
       </p>
 
       <div class="numbers" role="list">
-        <div role="listitem"><strong>24 min</strong><span>first build, every check passing</span></div>
-        <div role="listitem"><strong>25</strong><span>changes found by using the app</span></div>
-        <div role="listitem"><strong>5</strong><span>new automated checks from those finds</span></div>
-        <div role="listitem"><strong>8 / 8</strong><span>requirements met, 224 tests</span></div>
+        <div role="listitem"><strong>3</strong><span>user interviews and 6 research sources</span></div>
+        <div role="listitem"><strong>6</strong><span>sketches combined into one wireframe</span></div>
+        <div role="listitem"><strong>25</strong><span>design changes from a walkthrough of the build</span></div>
+        <div role="listitem"><strong>8 / 8</strong><span>requirements met</span></div>
       </div>
 
       <nav class="contents" aria-labelledby="contents-title">
@@ -325,11 +326,10 @@
           <li><a href="#research">Research</a></li>
           <li><a href="#wireframe">Sketches and wireframe</a></li>
           <li><a href="#prototype">High-fidelity prototype</a></li>
-          <li><a href="#spec">From prototype to spec</a></li>
-          <li><a href="#build">The build</a></li>
-          <li><a href="#missed">What the checks missed</a></li>
-          <li><a href="#new-checks">Turning finds into checks</a></li>
-          <li><a href="#outcome">Outcome</a></li>
+          <li><a href="#spec">Design decisions</a></li>
+          <li><a href="#build">Building and evaluating</a></li>
+          <li><a href="#missed">Iterating on the build</a></li>
+          <li><a href="#outcome">Final design</a></li>
           <li><a href="#reflection">Reflection</a></li>
         </ol>
       </nav>
@@ -471,33 +471,25 @@
 
       <!-- ─── V ─── -->
       <section aria-labelledby="spec">
-        <h2 id="spec"><span class="num">V.</span>From prototype to spec</h2>
+        <h2 id="spec"><span class="num">V.</span>Design decisions</h2>
         <p>
           Our first coded prototype had drifted from our own requirements: different fonts and
-          colors, sliders in place of the draggable drawing, and no weights. A design described in
-          conversation leaves gaps, and whatever fills them is a guess. For the production build I
-          wanted a spec precise enough that any departure from it would fail a check.
-        </p>
-        <p>
-          Before any production code, I turned the prototype and requirements into four documents and
-          a set of machine checks. I used Claude as a reviewer at this stage: to look for gaps and
-          contradictions, to check engineering facts outside my expertise, and to argue the other
-          side of my decisions.
+          colors, sliders in place of the draggable drawing, and no weights. A design described only
+          in conversation leaves gaps. Before building the final app, I wrote the design down
+          precisely enough that anyone building it would make the same choices I would.
         </p>
         <table class="data">
           <thead>
             <tr>
-              <th scope="col">Document or check</th>
-              <th scope="col">What it fixes in place</th>
+              <th scope="col">Document</th>
+              <th scope="col">What it defines</th>
             </tr>
           </thead>
           <tbody>
-            <tr><td>Requirements R1 to R8</td><td>Every behavior with numbers worked out by hand. A 12 mm shaft in a 28 mm bore, 10 mm wide, gives exactly two fits, and the 6201 reads "Outer diameter 4 mm too big."</td></tr>
-            <tr><td>Style guide</td><td>Principles, every color and type token, spacing, motion, the icon set, each component's states, drawing conventions, copy rules and accessibility rules</td></tr>
-            <tr><td>Screen list</td><td>Every screen and state, what each element does, its requirement and a test id</td></tr>
+            <tr><td>Requirements R1 to R8</td><td>Every behavior, with the expected numbers worked out by hand. A 12 mm shaft in a 28 mm bore, 10 mm wide, gives exactly two fits, and the 6201 reads "Outer diameter 4 mm too big."</td></tr>
+            <tr><td>Style guide</td><td>Principles, color and type, spacing, motion, the icon set, each component's states, drawing conventions, copy rules and accessibility rules</td></tr>
+            <tr><td>Screen list</td><td>Every screen and state, and what each element does</td></tr>
             <tr><td>Decision log</td><td>Each decision, the options considered and the research it traces to</td></tr>
-            <tr><td>Lint rules</td><td>Reject any raw color, size or font in code, and any icon outside an approved set</td></tr>
-            <tr><td>Named tests</td><td>A unit test for every number in the requirements; end-to-end tests for drag accuracy within 2 px, keyboard control and the 3D views</td></tr>
           </tbody>
         </table>
         <p>Some decisions from this stage, with the reasoning:</p>
@@ -511,41 +503,37 @@
 
       <!-- ─── VI ─── -->
       <section aria-labelledby="build">
-        <h2 id="build"><span class="num">VI.</span>The build</h2>
+        <h2 id="build"><span class="num">VI.</span>Building and evaluating</h2>
         <p>
-          I organized the build into six phases, ordered by risk: the numbers engine first, then the
-          2D drag, the bearing list and fix panel, the 3D viewer, the chart and compare page, and
-          hardening. Each phase had a done condition made of named tests. The rules said never to
-          change an expected number to make a test pass, and to stop if two documents contradicted
-          each other.
-        </p>
-        <p>
-          Claude Code ran all six phases in about 24 minutes. Typecheck, both linters, the unit tests
-          and the production build all passed. By the spec, the app was done.
+          I built the app in React and three.js from these documents, with Claude Code writing the
+          code to my spec. The first version matched every requirement and passed every automated
+          check. On paper, the design was done.
         </p>
         <figure class="wide">
           <img src="./images/after-build.webp" alt="The app right after the first build, with long copy on each bearing card." width="1800" height="1125" loading="lazy" />
-          <figcaption>The app right after the first build, with every check passing.</figcaption>
+          <figcaption>The first version: every requirement met, but every card full of text.</figcaption>
         </figure>
         <p>
-          Then I worked through the example scenario as a student would. Over the next five hours I
-          made 25 changes that no check had flagged.
+          Then I evaluated it by walking through our example scenario as a student would: setting up
+          a joint, dragging the housing, choosing a bearing that does not fit and applying the fix.
+          Over five hours I found and made 25 design changes. None of them broke a requirement. They
+          were problems of clarity, discoverability and missing needs that only showed on screen.
         </p>
       </section>
 
       <!-- ─── VII ─── -->
       <section aria-labelledby="missed">
-        <h2 id="missed"><span class="num">VII.</span>What the checks missed</h2>
+        <h2 id="missed"><span class="num">VII.</span>Iterating on the build</h2>
         <p>
-          In each case below, the checks did what they were built to do. The problem was somewhere
-          they could not look.
+          The changes fell into a few groups. In each one, the written design was followed exactly,
+          and the problem was in the design itself.
         </p>
 
-        <h3>The spec was wrong, and the checks enforced it</h3>
+        <h3>Too much text: the style guide was wrong</h3>
         <p>
-          Every string in the app came from the style guide, so the copy checks passed. On screen,
-          the copy was too long: mounting notes, shoulder checks and buying notes on every card
-          pushed the list below the fold. I moved the detail behind an information tooltip and
+          Every string in the app came from my own style guide. On screen, the copy was too long:
+          mounting notes, shoulder checks and buying notes on every card pushed the list below the
+          fold. I moved the detail behind an information tooltip and
           rewrote the copy rules. Middle dots ("Fits · 2") were in the style guide's own examples
           and read as filler, so I removed them and made that a rule. A teal outline marked bearings
           that newly fit, but nothing said so, and I took it for a bug myself. It now has a "New"
@@ -562,11 +550,10 @@
           </figure>
         </div>
 
-        <h3>Met the requirement, failed the person</h3>
+        <h3>Discoverability: met the requirement, failed the person</h3>
         <p>
-          Requirement R4 asked that a user can drag a bearing card onto the drawing, and the
-          end-to-end test proved it worked. Using it, I saw that nothing on the card suggests it can
-          be dragged into a drawing. I made clicking a card choose it, and hovering a card shows a
+          Requirement R4 asked that a user can drag a bearing card onto the drawing, and it worked.
+          Using it, I saw that nothing on the card suggests it can be dragged into a drawing. I made clicking a card choose it, and hovering a card shows a
           dashed preview in place, so you look first and commit second. Dragging still works, so R4
           still holds.
         </p>
@@ -591,14 +578,13 @@
           </figure>
         </div>
 
-        <h3>Rendered, but not visible</h3>
+        <h3>Visibility: there, but not readable</h3>
         <p>
-          The tests checked that each tooltip existed and had the right text. None checked that a
-          person could read it, and two rendered under card borders. In 3D, a bearing that did not
-          fit was painted orange all over and its overlap with the housing flickered, because the two
-          shapes shared faces. Every color was a valid token, so lint passed. I sent a reference
-          render and set the rule: rings stay steel, only the overlap is colored, in the same amber
-          as every other conflict.
+          Every tooltip existed and had the right text, but two rendered under card borders where no
+          one could read them. In 3D, a bearing that did not fit was painted orange all over and its
+          overlap with the housing flickered. That broke the prototype's own rule that color marks
+          only the conflict. I made a reference render and set the rule for 3D: rings stay steel,
+          and only the overlap is colored, in the same amber as every other conflict.
         </p>
         <div class="pair">
           <figure>
@@ -621,11 +607,11 @@
           </figure>
         </div>
 
-        <h3>Lost without a decision</h3>
+        <h3>A control lost without a decision</h3>
         <p>
           My prototype had a Housing bore field. When the spec was rewritten around the drag
-          interaction, the field disappeared. Nobody decided to remove it, so no decision record
-          mentioned it and no test looked for it. I noticed four hours into testing and restored it:
+          interaction, the field disappeared. Nobody decided to remove it, so the decision log never
+          mentioned it. I noticed four hours into the walkthrough and restored it:
           it lets users type a size straight from their CAD drawing and is easier with a keyboard or
           screen reader.
         </p>
@@ -638,7 +624,8 @@
         <h3>Research needs that never became requirements</h3>
         <p>
           Two interviewees described retyping numbers between SolidWorks and supplier sites, but
-          that need never reached requirements R1 to R8, so there was nothing to enforce. I added CAD
+          that need never reached requirements R1 to R8, so the first build did not address it. I
+          added CAD
           import and export: SolidWorks equations to drive a parametric model, a parameters file for
           Fusion and Onshape, and a DXF section for a sketch. A materials review showed the list
           offered plastic shafts, which cannot carry a bearing's inner ring, and left out cast iron,
@@ -650,17 +637,11 @@
           <figcaption>Dimensions go to and from CAD. Import shows what it will change before it applies.</figcaption>
         </figure>
 
-        <h3>An environment the tests never ran in</h3>
-        <p>
-          Every test ran in Chromium. In Firefox the tab icon was missing, because the SVG icon had
-          a double hyphen inside an XML comment, which Chrome accepts and Firefox rejects.
-        </p>
-
         <details>
           <summary>All 25 changes</summary>
           <table class="data">
             <thead>
-              <tr><th scope="col">#</th><th scope="col">Found by hand</th><th scope="col">Change</th></tr>
+              <tr><th scope="col">#</th><th scope="col">Problem found</th><th scope="col">Change</th></tr>
             </thead>
             <tbody>
               <tr><td>1</td><td>Copy too wordy everywhere</td><td>New copy rules; detail behind tooltips</td></tr>
@@ -691,52 +672,29 @@
             </tbody>
           </table>
         </details>
+        <p>
+          Where a find could be stated as a clear rule, such as "every tooltip must be readable" or
+          "text must stay inside its card", I added it to the style guide and as an automated test,
+          so the same problem could not come back in a later change. Matters of taste and
+          discoverability stayed manual: they needed a person to look.
+        </p>
       </section>
 
       <!-- ─── VIII ─── -->
-      <section aria-labelledby="new-checks">
-        <h2 id="new-checks"><span class="num">VIII.</span>Turning finds into checks</h2>
-        <p>
-          After a settings change pushed text outside its card, I asked whether a deterministic
-          check could catch that kind of mistake before a change. None existed, so I specified one.
-          From then on, every find that could be stated as a pass-or-fail rule became a test, so the
-          same mistake could not come back in a later change.
-        </p>
-        <table class="data">
-          <thead>
-            <tr><th scope="col">New check</th><th scope="col">What it does</th></tr>
-          </thead>
-          <tbody>
-            <tr><td>Tooltip readability</td><td>Hovers every tooltip on every screen and fails if any is clipped or covered</td></tr>
-            <tr><td>Layout containment</td><td>Renders every main state at 1024, 1280 and 1920 px and fails if text leaves its container</td></tr>
-            <tr><td>Screen-reader output</td><td>Checks headings, labels, live announcements and the skip link</td></tr>
-            <tr><td>Well-formed SVG</td><td>Parses the tab icon as strict XML</td></tr>
-            <tr><td>Import test files</td><td>Twelve realistic files, including an Excel file, a renamed image and an empty file</td></tr>
-          </tbody>
-        </table>
-        <p>
-          The new checks had their own blind spot. Hours after adding the layout check, while taking
-          screenshots for this page, I saw a dimension line running through the "Housing bore Ø 34
-          mm" label. The rename that restored the field had made the label longer. The layout check
-          measures HTML boxes and cannot see text inside the SVG drawing, so it passed. I fixed it
-          with a drafting convention: draw the lines first and the labels on top.
-        </p>
-        <p>
-          The changes that stayed manual were matters of taste (the dots, copy length, zoom that felt
-          wrong), of discoverability (whether anyone would think to drag a card), and of remembered
-          intent (the missing field). A check can only enforce what someone has already decided and
-          written down.
-        </p>
-      </section>
-
-      <!-- ─── IX ─── -->
       <section aria-labelledby="outcome">
-        <h2 id="outcome"><span class="num">IX.</span>Outcome</h2>
+        <h2 id="outcome"><span class="num">VIII.</span>Final design</h2>
         <p>
           In under a minute, a student can open the app on a working example, drag the housing bore
           from 28 to 34 mm and watch the fitting bearings go from two to four. They can then choose
           the 6201, see why it did not fit before and what the fix costs, check it in 3D, and export
           the dimensions to SolidWorks.
+        </p>
+        <p>
+          Each part of that flow answers a research finding. The app opens on the drawing because
+          experts start from the space. Near misses name their blocking dimension because a filter
+          that hides them teaches nothing. The fix shows a weight because our racing interviewee
+          works under weight limits. CAD export answers the retyping that two interviewees
+          described.
         </p>
         <figure class="wide">
           <img src="./images/drag-updates-list.gif" alt="Animation: dragging the housing wall from 28 to 34 mm while two near misses move up into Fits." width="960" height="600" loading="lazy" />
@@ -755,25 +713,24 @@
           <figcaption>A non-standard shaft gets an explanation and the nearest standard sizes.</figcaption>
         </figure>
         <p>
-          The app meets all eight requirements, with 170 unit tests and 54 end-to-end tests
-          passing. The functionality demo deadline moved to the end of December 4, and we demoed
-          that afternoon. <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>.
+          The app meets all eight requirements. The functionality demo deadline moved to the end of
+          December 4, and we demoed that afternoon. <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>.
         </p>
       </section>
 
-      <!-- ─── X ─── -->
+      <!-- ─── IX ─── -->
       <section aria-labelledby="reflection">
-        <h2 id="reflection"><span class="num">X.</span>Reflection</h2>
+        <h2 id="reflection"><span class="num">IX.</span>Reflection</h2>
         <p>
-          Writing the spec as tokens, named tests and lint rules did its job: the first build matched
-          the requirements to the letter in 24 minutes. What the setup could not do was judge whether
-          the result was usable. It checked the documents I wrote, and the documents had gaps and
-          errors that only showed on screen.
+          A precise spec made the first build match our design exactly. It could not tell me whether
+          that design was usable. Meeting a requirement and helping a person are different tests,
+          and only the second one shows on screen. My documents had gaps and errors that I found
+          only by using the app as a student would.
         </p>
         <p>
-          The most useful work I did on the build was using the app as a target user would and
-          noticing friction. The next most useful was turning each find into a rule or a test. I
-          would keep that loop and start it earlier. Next time I would:
+          The most useful design work on the build was that walkthrough, and then writing each find
+          back into the design as a rule. I would keep that loop and start it much earlier. Next
+          time I would:
         </p>
         <ul>
           <li><b>Test the interaction before writing the spec.</b> Dragging a card onto the drawing was in the wireframe, the prototype and a requirement. A five-minute hallway test would have shown it was not discoverable.</li>
