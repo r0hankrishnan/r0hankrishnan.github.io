@@ -308,9 +308,9 @@
       <p>
         I was responsible for the design. I turned our team's research into the wireframe, the
         high-fidelity prototype, the requirements and the style guide, and then built and refined
-        the working app. This case study follows that process in order. The lesson I learned most
-        from came at the very end, when a build that met every written requirement still had
-        problems I only noticed once I used it the way a student would.
+        the working app. The most important lesson came at the end, when a build that met every
+        written requirement still had problems I only noticed once I used it the way a student
+        would.
       </p>
 
       <div class="numbers" role="list">
@@ -345,7 +345,7 @@
           back into CAD by hand.
         </p>
         <p>
-          Filters also drop any part that misses by a millimetre without saying why, so the student
+          Filters also drop any part that misses by a millimeter without saying why, so the student
           never finds out that a slightly larger housing would have allowed a stronger bearing. We
           wanted to make that tradeoff between space and options visible.
         </p>
@@ -392,11 +392,11 @@
           </tbody>
         </table>
         <p>
-          The research also gave us two goals that shaped the rest of the design. The first was to
-          cut down on tab switching. Our interviewees moved back and forth between CAD and supplier
-          sites to answer a single question, so the app keeps the drawing, the matching bearings,
-          the catalog links and the CAD export on one screen. The second was to make the app
-          approachable for our least experienced user, the second-year student (I1), while keeping
+          The research also gave us two goals for the design. Our interviewees moved back and forth
+          between CAD and supplier sites to answer a single question, so we wanted to cut down on
+          tab switching, and the app keeps the drawing, the matching bearings, the catalog links and
+          the CAD export on one screen. We also wanted the app to be approachable for our least
+          experienced user, the second-year student (I1), while keeping
           it useful for experienced designers. A beginner can open the app, drag one wall and read a
           plain-language reason for every near miss. A more experienced user can enter a load,
           customize the drawing settings, compare the weights of the shaft, housing and bearing, and
@@ -416,7 +416,7 @@
         </p>
         <figure class="wide">
           <img src="./images/sketch-1.webp" alt="Three hand-drawn frames: a shaft cross-section with a 12 mm label, a 9 mm space marked with a count of bearings that fit, and the housing dragged out by 3 mm with a tray of cards along the bottom." width="1800" height="515" loading="lazy" />
-          <img src="./images/sketch-2.webp" alt="Three hand-drawn frames: an empty canvas beside a grid of cards, a housing drawn with some cards crossed out, and a crossed-out card dragged onto the drawing with a plus X millimetres label." width="1800" height="515" loading="lazy" style="border-top: 0" />
+          <img src="./images/sketch-2.webp" alt="Three hand-drawn frames: an empty canvas beside a grid of cards, a housing drawn with some cards crossed out, and a crossed-out card dragged onto the drawing with a plus X millimeters label." width="1800" height="515" loading="lazy" style="border-top: 0" />
           <figcaption>My two sketches. The dimension-first canvas is on top and the catalog-first grid is below it.</figcaption>
         </figure>
         <p>
@@ -432,7 +432,7 @@
           <li>Michael's before-and-after counts became a step chart of how many bearings fit at each bore size.</li>
         </ul>
         <figure class="wide">
-          <img src="./images/wireframe.webp" alt="Six grey-box laptop frames: sketch shaft and housing, set the clearance, see what fits, try a near miss, sweep the clearance, compare and go to supplier." width="1380" height="706" loading="lazy" />
+          <img src="./images/wireframe.webp" alt="Six gray-box laptop frames: sketch shaft and housing, set the clearance, see what fits, try a near miss, sweep the clearance, compare and go to supplier." width="1380" height="706" loading="lazy" />
           <figcaption>The low-fidelity wireframe shows six states of one screen. I left out color, type and real copy so the review would stay on structure and flow.</figcaption>
         </figure>
         <p>
@@ -441,7 +441,7 @@
           a part by sight without knowing its name or where to order it, so every card got a
           plain-language explanation of its bearing type and a link to the catalog. The mentor also
           stressed that results had to be accurate and specific to the user's own joint, which led
-          to a strict fit rule and near-miss reasons given in the user's own millimetres.
+          to a strict fit rule and near-miss reasons given in the user's own millimeters.
         </p>
       </section>
 
@@ -469,7 +469,7 @@
         <p>The prototype set up a visual language that carried through to the final app.</p>
         <ul>
           <li>Color only signals status. Blue marks anything you can move, teal means a bearing fits and amber means a conflict, and nothing else in the interface uses those colors.</li>
-          <li>Numbers are set in a monospace font so columns of millimetres line up.</li>
+          <li>Numbers are set in a monospace font so columns of millimeters line up.</li>
           <li>A conflict appears in the drawing itself, next to its reason and the housing size that would fix it.</li>
           <li>The cost of a fix is shown as the weight of the shaft, housing and bearing, because our racing interviewee works under weight limits.</li>
         </ul>
@@ -513,10 +513,10 @@
           <img src="./images/style-guide-components.webp" alt="Part of the style guide page: buttons in default, hover, focus, pressed and disabled states, fields and controls, status pills, six bearing card states, and the 2D drawing legend." width="1800" height="1180" loading="lazy" />
           <figcaption>Two parts of the style guide. The top shows the color tokens, material swatches and type styles, and the bottom shows component states and the 2D drawing legend.</figcaption>
         </figure>
-        <p>These are some of the decisions from this stage and the reasoning behind them.</p>
+        <p>A few of the decisions in these documents took more reasoning than the rest.</p>
         <ul>
           <li>The first draft offered a dropdown of seven standard shaft sizes. I pushed back because a beginner with an 11 mm shaft would hit a dead end with no explanation. Bearing bores do come in standard sizes, and a loose fit lets the inner ring creep on the shaft, so the app accepts any number and responds with the nearest standard sizes.</li>
-          <li>Snapping the drag handle to whole millimetres during the drag would make it lag the cursor by up to 4 px on a 1920 px screen, which fails our own 2 px accuracy requirement. The handle follows the cursor exactly and rounds to the nearest millimetre when you let go.</li>
+          <li>Snapping the drag handle to whole millimeters during the drag would make it lag the cursor by up to 4 px on a 1920 px screen, which fails our own 2 px accuracy requirement. The handle follows the cursor exactly and rounds to the nearest millimeter when you let go.</li>
           <li>I chose IBM Carbon icons because they are designed to pair with IBM Plex, our typeface, and they avoid the stock look of many generated apps.</li>
           <li>The app opens on the example joint at 12, 28 and 10 mm, so a new user sees a working state right away and doesn't have to guess the first step on an empty canvas.</li>
         </ul>
@@ -537,13 +537,10 @@
         <p>
           I then evaluated it by walking through our example scenario as a student would, from
           setting up a joint and dragging the housing to choosing a bearing that doesn't fit and
-          applying the fix. Over five hours I found and made 25 design changes. None of them came
-          from a broken requirement, and each one was a problem that only became obvious once the
-          design was on screen.
-        </p>
-        <p>
-          The changes fell into a few groups. In every case the build followed the written design
-          exactly, which meant the problem was in the design itself.
+          applying the fix. Over five hours I found and made 25 design changes. In every case the
+          build had followed the written design exactly, so the problem was in the design itself,
+          and it only became obvious once the design was on screen. The changes fell into the
+          groups below.
         </p>
 
         <h3>The style guide asked for too much text</h3>
@@ -745,8 +742,8 @@
         <p>
           Writing a precise spec meant the first build matched our design exactly, but the spec had
           no way to tell me whether the design was usable. Several requirements were met by features
-          a student would still have struggled with, and I only saw that by using the app the way a
-          student would. My documents had gaps and errors that stayed hidden until then.
+          a student would still have struggled with, and my documents had gaps and errors that
+          stayed hidden until I sat down and used the app myself.
         </p>
         <p>
           The most useful design work during the build was that walkthrough, along with writing each
@@ -756,7 +753,7 @@
         <ul>
           <li>I would test key interactions before writing the spec. Dragging a card onto the drawing was in the wireframe, the prototype and a requirement, and a five-minute hallway test would have shown that people wouldn't find it.</li>
           <li>I would keep a list of every control in the prototype and check it against the screen list, so nothing gets dropped without a decision.</li>
-          <li>Before the build starts, each user need should trace to a requirement. CAD exchange was the clearest need in our interviews and still never became one.</li>
+          <li>I would trace each user need to a requirement before the build starts. CAD exchange was the clearest need in our interviews and still never became one.</li>
           <li>I would also start the build sooner and put the app in front of more target users before the demo.</li>
         </ul>
       </section>
@@ -766,8 +763,7 @@
         <p>
           Eva led the background research and Michael led the user interviews, and each of us drew
           our own sketches. I made the wireframe, the prototype, the requirements, the style guide and
-          the app. I used AI to pressure-test my reasoning, look for gaps in the design and iterate
-          faster. Figma Make generated prototype iterations from my specs and feedback, Claude
+          the app. I used AI tools to check my reasoning and to iterate faster. Figma Make generated prototype iterations from my specs and feedback, Claude
           reviewed the requirements and checked engineering facts, and Claude Code wrote the app's
           code and tests to my specs, which every commit credits. The bearing data comes from NSK's
           online catalog.
