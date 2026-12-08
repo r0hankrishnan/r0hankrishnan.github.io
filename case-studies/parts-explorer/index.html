@@ -143,6 +143,7 @@
       }
       figcaption {
         margin-top: 0.5rem;
+        font-style: italic;
         font-size: 0.9rem;
         line-height: 1.45;
         color: #595959;
@@ -390,6 +391,18 @@
             </tr>
           </tbody>
         </table>
+        <p>
+          The research also gave us two goals that shaped the rest of the design. The first was to
+          cut down on tab switching. Our interviewees moved back and forth between CAD and supplier
+          sites to answer a single question, so the app keeps the drawing, the matching bearings,
+          the catalog links and the CAD export on one screen. The second was to make the app
+          approachable for our least experienced user, the second-year student (I1), while keeping
+          it useful for experienced designers. A beginner can open the app, drag one wall and read a
+          plain-language reason for every near miss. A more experienced user can enter a load,
+          customize the drawing settings, compare the weights of the shaft, housing and bearing, and
+          open notes on the checks that a size match doesn't cover, such as mounting and shoulder
+          clearances.
+        </p>
       </section>
 
       <!-- ─── III ─── -->
@@ -495,6 +508,11 @@
             <tr><td>Decision log</td><td>Each decision, the options considered and the research it traces back to</td></tr>
           </tbody>
         </table>
+        <figure class="stack wide">
+          <img src="./images/style-guide-tokens.webp" alt="Part of the style guide page: color tokens with names and hex values, material swatches, and type styles in IBM Plex Sans and IBM Plex Mono with their sizes." width="1800" height="1101" loading="lazy" />
+          <img src="./images/style-guide-components.webp" alt="Part of the style guide page: buttons in default, hover, focus, pressed and disabled states, fields and controls, status pills, six bearing card states, and the 2D drawing legend." width="1800" height="1180" loading="lazy" />
+          <figcaption>The style guide also exists as a page in the app, which renders every token and component with the app's real CSS. The top image shows the color and type tokens, and the bottom image shows the component states and the drawing legend.</figcaption>
+        </figure>
         <p>These are some of the decisions from this stage and the reasoning behind them.</p>
         <ul>
           <li>The first draft offered a dropdown of seven standard shaft sizes. I pushed back because a beginner with an 11 mm shaft would hit a dead end with no explanation. Bearing bores do come in standard sizes, and a loose fit lets the inner ring creep on the shaft, so the app accepts any number and responds with the nearest standard sizes.</li>
@@ -717,8 +735,7 @@
           <figcaption>A non-standard shaft size gets an explanation and the nearest standard sizes.</figcaption>
         </figure>
         <p>
-          The app meets all eight requirements. The functionality demo deadline moved to the end of
-          December 4, and we demoed that afternoon. <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>.
+          The app meets all eight requirements. <a href="https://r0hankrishnan.github.io/parts-explorer/" target="_blank" rel="noopener">Try the app</a>.
         </p>
       </section>
 
@@ -740,7 +757,7 @@
           <li>I would test key interactions before writing the spec. Dragging a card onto the drawing was in the wireframe, the prototype and a requirement, and a five-minute hallway test would have shown that people wouldn't find it.</li>
           <li>I would keep a list of every control in the prototype and check it against the screen list, so nothing gets dropped without a decision.</li>
           <li>Before the build starts, each user need should trace to a requirement. CAD exchange was the clearest need in our interviews and still never became one.</li>
-          <li>I would also start the build sooner and put the app in front of a target user before the demo.</li>
+          <li>I would also start the build sooner and put the app in front of more target users before the demo.</li>
         </ul>
       </section>
 
