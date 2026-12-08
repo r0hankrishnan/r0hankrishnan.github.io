@@ -1,0 +1,288 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>DataShelf | Rohan Krishnan</title>
+    <meta
+      name="description"
+      content="DataShelf: a lightweight Python library and CLI for local, content-addressed dataset tracking, published on PyPI."
+    />
+    <meta name="author" content="Rohan Krishnan" />
+    <link rel="canonical" href="https://r0hankrishnan.github.io/case-studies/datashelf/" />
+    <link rel="icon" type="image/png" href="../../assets/avatar-no-bg.png" />
+
+    <meta property="og:title" content="DataShelf" />
+    <meta property="og:description" content="Lightweight local dataset tracking for data science projects." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://r0hankrishnan.github.io/case-studies/datashelf/" />
+
+    <!--
+      The base styles are the same as the homepage (index.html). The styles
+      after the base add the facts table, figures, data tables and code blocks.
+      The other project write-ups in case-studies/ use the same styles.
+    -->
+    <style>
+      /* ─── Base: the same as the homepage ─── */
+      body {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      a,
+      a:visited {
+        color: #0645ad;
+      }
+      a:active {
+        color: #c5221f;
+      }
+      footer {
+        margin-top: 3.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.3rem 1rem 0.3rem 0;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+      }
+      .links a {
+        margin-right: 1rem;
+        white-space: nowrap;
+      }
+      .muted {
+        color: #595959;
+      }
+
+      /* ─── Write-up ─── */
+      a:focus-visible {
+        outline: 2px solid #0645ad;
+        outline-offset: 2px;
+      }
+      .crumbs {
+        margin: 0 0 2rem;
+        font-size: 0.9rem;
+      }
+      h1 {
+        margin: 0;
+        line-height: 1.2;
+      }
+      .lede {
+        margin: 0.5rem 0 0;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: #595959;
+      }
+      .facts {
+        margin: 2rem 0;
+      }
+      .facts th {
+        width: 1%;
+        white-space: nowrap;
+      }
+      .facts tr + tr th,
+      .facts tr + tr td {
+        border-top: 1px solid #eee;
+      }
+      figure {
+        margin: 2rem 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+      }
+      figcaption {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #595959;
+      }
+      .data {
+        margin: 1.25rem 0;
+        font-size: 0.95rem;
+      }
+      .data th,
+      .data td {
+        border-bottom: 1px solid #eee;
+      }
+      .data thead th {
+        border-bottom: 1px solid #ccc;
+      }
+      /* Long inline code, such as a file path, wraps on small screens. */
+      p code,
+      li code {
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        padding: 0.75rem 1rem;
+        background: #f6f6f6;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 640px) {
+        .lede {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Rohan Krishnan</a>
+      <span class="muted" aria-hidden="true"> / </span>
+      <a href="../../#projects-title">My Work</a>
+    </nav>
+
+    <header>
+      <h1>DataShelf</h1>
+      <p class="lede">Lightweight dataset tracking, so you can stop naming files data_final_really_final.csv.</p>
+    </header>
+
+    <main>
+      <table class="facts">
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Everything: design, code, tests, packaging and docs</td>
+          </tr>
+          <tr>
+            <th scope="row">Context</th>
+            <td>Personal project, built for my own data science work</td>
+          </tr>
+          <tr>
+            <th scope="row">Timeline</th>
+            <td>December 2025 to May 2026</td>
+          </tr>
+          <tr>
+            <th scope="row">Stack</th>
+            <td>Python, pandas, Parquet, PyYAML, pytest</td>
+          </tr>
+          <tr>
+            <th scope="row">Links</th>
+            <td class="links">
+              <a href="https://pypi.org/project/datashelf-py/" target="_blank" rel="noopener">PyPI</a>
+              <a href="https://github.com/r0hankrishnan/datashelf" target="_blank" rel="noopener">View the code</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        DataShelf is a small Python library and command-line tool for keeping track of the datasets
+        in a project. It stores each version of a table once, under a fingerprint of its contents,
+        so you can always get back the exact data an experiment used. It's published on PyPI as
+        <code>datashelf-py</code>.
+      </p>
+
+      <section aria-labelledby="problem">
+        <h2 id="problem">The problem</h2>
+        <p>Most data science projects I've worked on end up with a folder like this:</p>
+        <pre><code>data.csv
+data_clean.csv
+data_final_v2.csv
+data_final_really_final.csv</code></pre>
+        <p>
+          Nobody remembers which file a result came from, and two names can hold the same data. Tools
+          like DVC solve this properly, but they bring remote storage, pipelines and Git integration
+          that a single local project doesn't need. I wanted something I could set up in one command
+          and forget about.
+        </p>
+      </section>
+
+      <section aria-labelledby="how">
+        <h2 id="how">How it works</h2>
+        <pre><code>$ datashelf init
+$ datashelf save data/people.csv people_raw --message "initial load" --tag raw
+Successfully saved 'people_raw' (hash: c8a2f8e1)
+$ datashelf load people_raw --df</code></pre>
+        <p>When you save a dataset, DataShelf:</p>
+        <ol>
+          <li>Converts it to Parquet, whatever the input format (CSV, Excel, JSON or Parquet).</li>
+          <li>Hashes the Parquet file with SHA-256.</li>
+          <li>Stores it once at <code>.datashelf/artifacts/&lt;hash&gt;.parquet</code>.</li>
+          <li>Records its name, tag, message and time in a metadata file.</li>
+        </ol>
+        <p>
+          If the same data is already stored under another name, DataShelf says so and offers to
+          update the metadata instead of keeping a second copy. You can load a dataset back by name or
+          by the start of its hash, as a file path or straight into a pandas DataFrame. Everything
+          works from the command line or from Python.
+        </p>
+      </section>
+
+      <section aria-labelledby="decisions">
+        <h2 id="decisions">Design decisions</h2>
+        <ul>
+          <li>
+            <b>Name files by their contents.</b> Storing each dataset under its own hash makes
+            duplicates impossible to miss and saved data impossible to overwrite by accident.
+          </li>
+          <li>
+            <b>One storage format.</b> A CSV and a Parquet file of the same table have different
+            bytes, so hashing them directly would miss the duplicate. Converting everything to
+            Parquet first makes the comparison reliable, and Parquet files are small.
+          </li>
+          <li>
+            <b>Tables only, on purpose.</b> Duplicate detection needs one standard format, and future
+            features like comparing two versions only make sense for rows and columns. Supporting
+            images or audio would weaken both and add little over DVC.
+          </li>
+          <li>
+            <b>Small by design.</b> No Git integration, no remote storage, no pipelines. DataShelf is
+            for tracking data on one machine for one project, and the README says when to use DVC or
+            Git LFS instead.
+          </li>
+          <li>
+            <b>Thin commands, separate core.</b> The commands (<code>init</code>, <code>save</code>,
+            <code>load</code>, <code>show</code>, <code>checkout</code>) stay thin and call core
+            modules for hashing, metadata and storage. That keeps the logic in one place and easy to
+            test.
+          </li>
+        </ul>
+      </section>
+
+      <section aria-labelledby="shipping">
+        <h2 id="shipping">Shipping it</h2>
+        <p>
+          I packaged DataShelf with a <code>pyproject.toml</code>, gave it a command-line entry point,
+          and published it on PyPI. It has a pytest suite, a contributing guide that explains the
+          architecture, and an MIT license. Anyone can install it:
+        </p>
+        <pre><code>python3 -m pip install datashelf-py</code></pre>
+      </section>
+
+      <section aria-labelledby="next">
+        <h2 id="next">What's next</h2>
+        <p>
+          Version 0.2.0 is in progress. Richer terminal output and a cleaner way to handle duplicate
+          entries are done. Still to come: comparing two versions of a dataset, tracking which
+          dataset was made from which, and deleting datasets from the command line and from Python.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p class="links">
+        <a href="../../">Back to the homepage</a>
+      </p>
+      <p class="muted">© 2026 Rohan Krishnan</p>
+    </footer>
+  </body>
+</html>

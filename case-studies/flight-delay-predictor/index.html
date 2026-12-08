@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Flight Delay Predictor | Rohan Krishnan</title>
+    <meta
+      name="description"
+      content="Flight Delay Predictor: ranking incoming flights to Philadelphia International Airport by delay risk, built on BTS flight records and weather data."
+    />
+    <meta name="author" content="Rohan Krishnan" />
+    <link rel="canonical" href="https://r0hankrishnan.github.io/case-studies/flight-delay-predictor/" />
+    <link rel="icon" type="image/png" href="../../assets/avatar-no-bg.png" />
+
+    <meta property="og:title" content="Flight Delay Predictor" />
+    <meta property="og:description" content="Ranking incoming flights to PHL by delay risk." />
+    <meta property="og:type" content="article" />
+    <meta property="og:url" content="https://r0hankrishnan.github.io/case-studies/flight-delay-predictor/" />
+    <meta property="og:image" content="https://r0hankrishnan.github.io/case-studies/flight-delay-predictor/images/data-sources.webp" />
+
+    <!--
+      The base styles are the same as the homepage (index.html). The styles
+      after the base add the facts table, figures, data tables and code blocks.
+      The other project write-ups in case-studies/ use the same styles.
+    -->
+    <style>
+      /* ─── Base: the same as the homepage ─── */
+      body {
+        max-width: 42rem;
+        margin: 0 auto;
+        padding: 2rem 1rem 3rem;
+        font-size: 17px;
+        line-height: 1.6;
+        color: #1a1a1a;
+        background: #fff;
+      }
+      h2 {
+        margin-top: 2.5rem;
+      }
+      a,
+      a:visited {
+        color: #0645ad;
+      }
+      a:active {
+        color: #c5221f;
+      }
+      footer {
+        margin-top: 3.5rem;
+        padding-top: 1rem;
+        border-top: 1px solid #ddd;
+      }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+      }
+      th,
+      td {
+        padding: 0.3rem 1rem 0.3rem 0;
+        text-align: left;
+        vertical-align: top;
+      }
+      th {
+        font-weight: 600;
+      }
+      .links a {
+        margin-right: 1rem;
+        white-space: nowrap;
+      }
+      .muted {
+        color: #595959;
+      }
+
+      /* ─── Write-up ─── */
+      a:focus-visible {
+        outline: 2px solid #0645ad;
+        outline-offset: 2px;
+      }
+      .crumbs {
+        margin: 0 0 2rem;
+        font-size: 0.9rem;
+      }
+      h1 {
+        margin: 0;
+        line-height: 1.2;
+      }
+      .lede {
+        margin: 0.5rem 0 0;
+        font-size: 1.3rem;
+        line-height: 1.4;
+        color: #595959;
+      }
+      .facts {
+        margin: 2rem 0;
+      }
+      .facts th {
+        width: 1%;
+        white-space: nowrap;
+      }
+      .facts tr + tr th,
+      .facts tr + tr td {
+        border-top: 1px solid #eee;
+      }
+      figure {
+        margin: 2rem 0;
+      }
+      figure img {
+        display: block;
+        width: 100%;
+        height: auto;
+        border: 1px solid #ddd;
+      }
+      figcaption {
+        margin-top: 0.5rem;
+        font-size: 0.9rem;
+        line-height: 1.45;
+        color: #595959;
+      }
+      .data {
+        margin: 1.25rem 0;
+        font-size: 0.95rem;
+      }
+      .data th,
+      .data td {
+        border-bottom: 1px solid #eee;
+      }
+      .data thead th {
+        border-bottom: 1px solid #ccc;
+      }
+      /* Long inline code, such as a file path, wraps on small screens. */
+      p code,
+      li code {
+        overflow-wrap: anywhere;
+      }
+      pre {
+        overflow-x: auto;
+        padding: 0.75rem 1rem;
+        background: #f6f6f6;
+        font-size: 0.9rem;
+      }
+      @media (max-width: 640px) {
+        .lede {
+          font-size: 1.15rem;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <nav class="crumbs" aria-label="Breadcrumb">
+      <a href="../../">Rohan Krishnan</a>
+      <span class="muted" aria-hidden="true"> / </span>
+      <a href="../../#projects-title">My Work</a>
+    </nav>
+
+    <header>
+      <h1>Flight Delay Predictor</h1>
+      <p class="lede">Ranking incoming flights to PHL by delay risk, so an operations team knows where to look first.</p>
+    </header>
+
+    <main>
+      <table class="facts">
+        <tbody>
+          <tr>
+            <th scope="row">Role</th>
+            <td>Team class project, then extended on my own: modeling, pipeline code, API and dashboard</td>
+          </tr>
+          <tr>
+            <th scope="row">Course</th>
+            <td>CIS 5450, Big Data Analytics, University of Pennsylvania</td>
+          </tr>
+          <tr>
+            <th scope="row">Timeline</th>
+            <td>Class project in November 2025; extended in March 2026</td>
+          </tr>
+          <tr>
+            <th scope="row">Stack</th>
+            <td>Python, pandas, scikit-learn, XGBoost, FastAPI, Streamlit</td>
+          </tr>
+          <tr>
+            <th scope="row">Links</th>
+            <td class="links">
+              <a href="https://phl-delay-prediction.streamlit.app/" target="_blank" rel="noopener">Try the demo</a>
+              <a href="https://github.com/r0hankrishnan/flight-delays-prediction" target="_blank" rel="noopener">View the code</a>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <p>
+        This project estimates the chance that a flight arriving at Philadelphia International
+        Airport (PHL) will be more than 15 minutes late, using flight records and weather at both
+        ends of the route. It started as a team project for a data science class. The class version
+        ended with a model we couldn't recommend. I came back to it afterwards and changed the
+        question it answers, which turned it into something useful.
+      </p>
+
+      <section aria-labelledby="question">
+        <h2 id="question">The question</h2>
+        <p>
+          For the class, we played data science consultants for PHL. Delays are expensive and
+          disruptive, and the airport could plan gates, staff and passenger flow better if it knew
+          which arrivals were likely to run late. We defined a delay as arriving more than 15 minutes
+          late, which is common in the industry.
+        </p>
+        <p>
+          Only 19% of flights met that definition. With that imbalance, a model that predicts "on
+          time" for every flight is 81% accurate and useless, so accuracy was the wrong measure from
+          the start. We focused on recall, precision and how well the model ranks flights instead.
+        </p>
+      </section>
+
+      <section aria-labelledby="data">
+        <h2 id="data">The data</h2>
+        <p>
+          We built our own dataset from three sources: Bureau of Transportation Statistics records
+          for flights from January 2020 to July 2021, daily weather for the origin and destination
+          airports from the Open-Meteo API, and lookup tables for airports and airlines. After
+          joining and cleaning, the modeling data had about 475,000 inbound flights and 32 features.
+        </p>
+        <figure>
+          <img src="./images/data-sources.webp" alt="A diagram of six joined tables: flights, origin weather, destination weather, US airports, US city codes and airline names. The flights table links to the weather tables by date and airport code, and to the lookup tables by airport and airline codes." width="1800" height="1260" loading="lazy" />
+          <figcaption>How the flight, weather and lookup tables join together.</figcaption>
+        </figure>
+      </section>
+
+      <section aria-labelledby="class">
+        <h2 id="class">The class version</h2>
+        <p>
+          We compared weighted logistic regression, a decision tree and a random forest, and tried
+          reducing the weather features with PCA. The best model, weighted logistic regression, caught
+          66% of delayed flights. That wasn't reliable enough for a busy airport, and we said so in
+          our conclusion.
+        </p>
+        <p>
+          The most useful finding was about the data, not the models. We expected weather to be a
+          strong signal, but daily weather averaged over a whole airport was too coarse to explain
+          what happens to a specific flight at a specific hour. PCA didn't help either, which
+          suggested the limit was the signal in the data, not how we handled it.
+        </p>
+      </section>
+
+      <section aria-labelledby="reframe">
+        <h2 id="reframe">Changing the question</h2>
+        <p>
+          Afterwards I realized we had been asking the model the wrong question. "Will this flight be
+          delayed?" needs a confident yes or no, and the data couldn't support that. But an operations
+          team doesn't need a verdict on every flight. It needs to know which flights to look at
+          first. That's a ranking problem, and a model can be good at ranking even when its yes-or-no
+          answers are weak.
+        </p>
+        <p>
+          So I rebuilt the modeling around ranking. I chose average precision as the main metric,
+          because it rewards a model for putting truly delayed flights at the top of the list. I added
+          XGBoost to the comparison, where it had the best average precision, tuned it with 5-fold
+          cross-validation, and picked a decision threshold from a precision-recall sweep.
+        </p>
+        <table class="data">
+          <thead>
+            <tr><th scope="col">Measure (test set)</th><th scope="col">Result</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Average precision</td><td>0.48, against a 0.19 baseline from guessing</td></tr>
+            <tr><td>ROC AUC</td><td>0.76</td></tr>
+            <tr><td>Share delayed among the 100 highest-risk flights</td><td>100%</td></tr>
+            <tr><td>Share delayed among the 500 highest-risk flights</td><td>96%</td></tr>
+            <tr><td>Share delayed among the 1,000 highest-risk flights</td><td>92%</td></tr>
+            <tr><td>Share delayed among the 10,000 highest-risk flights</td><td>64%</td></tr>
+          </tbody>
+        </table>
+        <p>
+          As a yes-or-no classifier the model is still only moderate. As a ranking it's strong at the
+          top: the flights it is most worried about are almost always delayed. That's the part an
+          operations team would act on.
+        </p>
+        <p>
+          One caveat: those top-k numbers rank the whole test set, which covers many days. A real
+          team would rank one day's arrivals at a time, so the next step is to measure the ranking
+          day by day.
+        </p>
+      </section>
+
+      <section aria-labelledby="usable">
+        <h2 id="usable">Making it usable</h2>
+        <p>
+          The class work lived in notebooks. I moved it into a Python package with separate modules for
+          loading data, building features, training and scoring, and added scripts that download the
+          flight data, fetch the weather and train the model from start to finish. A FastAPI endpoint
+          takes a batch of flights and returns them ranked by risk, and a Streamlit dashboard shows
+          how a triage view could look.
+        </p>
+      </section>
+
+      <section aria-labelledby="learned">
+        <h2 id="learned">What I learned</h2>
+        <ul>
+          <li><b>Pick the metric that matches the decision.</b> Accuracy hid how weak the early models were, and average precision showed what mattered for ranking.</li>
+          <li><b>Granularity matters as much as volume.</b> We had lots of weather data, but at the wrong resolution for the question.</li>
+          <li><b>Frame a model as decision support.</b> Changing the question from "predict" to "prioritize" made the same data useful, without overstating what the model can do.</li>
+        </ul>
+        <p>
+          With more time I would use hourly weather along the route, add operational data such as FAA
+          staffing levels, and test on more recent data. January 2020 to July 2021 was an unusual
+          period for air travel.
+        </p>
+      </section>
+    </main>
+
+    <footer>
+      <p class="links">
+        <a href="../../">Back to the homepage</a>
+      </p>
+      <p class="muted">© 2026 Rohan Krishnan</p>
+    </footer>
+  </body>
+</html>

@@ -46,6 +46,8 @@ document.getElementById("project-list").append(
     article.append(desc);
 
     const items = [];
+    // The write-up is a page on this site, so it opens in the same tab.
+    if (p.caseStudyUrl) items.push(el("a", "Read more", { href: p.caseStudyUrl }));
     items.push(el("a", p.demoLabel || "Try the demo", { href: p.demoUrl, ...external }));
     items.push(el("a", "View the code", { href: p.codeUrl, ...external }));
     // Spaces between the items, so that the line can wrap on small screens.
